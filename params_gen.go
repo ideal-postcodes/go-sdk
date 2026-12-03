@@ -18,7 +18,7 @@ type PostcodesParams struct {
 	Filter string
 	// Page
 	//
-	// 0 indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0.
+	// 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0.
 	//
 	// A small number of Multiple Residence postcodes may need pagination (i.e. have more than 100 premises).
 	Page int
@@ -227,7 +227,7 @@ type FindAddressParams struct {
 	//
 	// Specifies the maximum number of records to retrieve.
 	//
-	// By default the limit is 10. Requesting a larger result set adds latency.
+	// By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
 	Limit int
 	// Bias by Geolocation
 	//
@@ -361,7 +361,7 @@ type FindAddressParams struct {
 	BiasPostalCode3 string
 	// Bias by city
 	//
-	// Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use bias_posttown.
+	// Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
 	BiasCity string
 	// Bias by state
 	//
@@ -470,11 +470,11 @@ type AddressesParams struct {
 	//
 	// Specifies the maximum number of records to retrieve.
 	//
-	// By default the limit is 10. Requesting a larger result set adds latency.
+	// By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
 	Limit int
 	// Page
 	//
-	// 0 indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0.
+	// 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0.
 	//
 	// A small number of Multiple Residence postcodes may need pagination (i.e. have more than 100 premises).
 	Page int
@@ -715,7 +715,7 @@ type ListLicenseesParams struct {
 	//
 	// Specifies the maximum number of records to retrieve.
 	//
-	// By default the limit is 10. Requesting a larger result set adds latency.
+	// By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
 	Limit int
 	// Filter results by licensee name. Can be shortened to q=
 	Query string

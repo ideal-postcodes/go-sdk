@@ -135,7 +135,7 @@ func (u AddressListItemNative) AsSwtAddress() *SwtAddress {
 	return v
 }
 
-// AutocompleteResultHit is one of [AddressSuggestion], [UkAddressSuggestion].
+// AutocompleteResultHit is one of [UkAddressSuggestion], [AddressSuggestion].
 //
 // Variant returns a pointer to the decoded variant, for a type switch. A value that matches no rule decodes as [AddressSuggestion].
 type AutocompleteResultHit struct{ union }
@@ -151,15 +151,15 @@ func (u *AutocompleteResultHit) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// AsAddressSuggestion returns the value as a [AddressSuggestion], or nil when it is another variant.
-func (u AutocompleteResultHit) AsAddressSuggestion() *AddressSuggestion {
-	v, _ := u.variant.(*AddressSuggestion)
-	return v
-}
-
 // AsUkAddressSuggestion returns the value as a [UkAddressSuggestion], or nil when it is another variant.
 func (u AutocompleteResultHit) AsUkAddressSuggestion() *UkAddressSuggestion {
 	v, _ := u.variant.(*UkAddressSuggestion)
+	return v
+}
+
+// AsAddressSuggestion returns the value as a [AddressSuggestion], or nil when it is another variant.
+func (u AutocompleteResultHit) AsAddressSuggestion() *AddressSuggestion {
+	v, _ := u.variant.(*AddressSuggestion)
 	return v
 }
 

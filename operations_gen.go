@@ -11,7 +11,7 @@ import (
 //
 // Each request looks up one postcode. To extract the addresses for several postcodes, send one request per postcode.
 //
-// Use it to power postcode driven address searches, like Postcode Lookup (https://docs.ideal-postcodes.co.uk/docs/postcode-lookup).
+// Use it to power postcode-driven address searches, like Postcode Lookup (https://docs.ideal-postcodes.co.uk/docs/postcode-lookup).
 //
 // Postcode lookup covers the United Kingdom, the Republic of Ireland, the Netherlands and Singapore. The API detects the format of the postcode you submit. UK and Irish postcodes are searched by default. For a Dutch or Singapore postcode, set context to NLD or SGP, or to GLOBAL to accept any supported format.
 //
@@ -31,15 +31,23 @@ import (
 //
 // # Suggestions
 //
-// If a postcode cannot be found, the API returns up to 5 of the closest matching postcodes. It corrects common errors first (e.g. mixing up O and 0 or I and 1).
+// If a postcode cannot be found, the API returns up to 10 of the closest matching postcodes. It corrects common errors first (e.g. mixing up O and 0 or I and 1).
 //
 // If the suggestion list is small (fewer than 3), the correct postcode is likely to be among them. Notify the user or trigger new searches immediately.
 //
 // The suggestion list is empty if the postcode has deviated too far from a valid postcode format.
 //
-// # Multiple Residence
+// # Paging
 //
 // A small number of postcodes return more than 100 premises. The API returns 100 addresses per page, so use page to paginate the result set.
+//
+// # Multiple Residence
+//
+// With Multiple Residence on your key, each household in a shared building is its own row after the building's PAF row. The rows share the building's udprn and usually its uprn, and differ by umprn. Key each row on umprn where it is set, not udprn.
+//
+// # Welsh Addresses
+//
+// With PAF Welsh on your key, a premise in Wales that has a Welsh address appears twice: once in English and once in Welsh (e.g. post town Newport and Casnewydd). The two rows share udprn and uprn. language tells them apart (en or cy). Keep one row per udprn and language pair, or filter on the language you need.
 //
 // Calls GET /postcodes/{postcode}.
 //
@@ -181,7 +189,7 @@ func (c *Client) KeyLogs(ctx context.Context, key string, params *KeyLogsParams)
 //
 // # Confidence Score
 //
-// Each incorrect, missing or misspelled element subtracts from the overall confidence score.
+// Each incorrect, missing or misspelt element subtracts from the overall confidence score.
 //
 // # Deciding on an Acceptable Confidence Score Threshold
 //
@@ -230,19 +238,36 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 //
 // # Query Filters
 //
-// Refine results by appending filters to your querystring, e.g. postcode=sw1a2aa for postcode SW1A 2AA. Invalid filters return an empty set without affecting your lookup count.
+// Refine results by appending filters to your querystring, e.g. postcode=sw1a2aa for postcode SW1A 2AA.
+//
+// UK filter values ignore case. Postcode and post town filters also ignore spaces, so postcode=sw1a2aa and postcode=SW1A 2AA are the same filter. Stripping spaces can change the meaning of a partial value: postcode_outward=TA1 2 is read as TA12, a different district. Send whole outward codes, sectors and postcodes.
 //
 // To apply multiple filter terms, use a comma-separated list, e.g. postcode_outward=e1,e2,e3 combines result sets for E1, E2 and E3. Unless otherwise specified, all filters support multiple terms.
 //
 // Filters combine with AND logic, for instance su_organisation_indicator=Y&postcode_area=n. The maximum is 8 filter terms.
 //
+// The API does not check filter names or values:
+//
+//   - An unrecognised filter name is ignored, and results are returned as if it were absent
+//   - A value that matches no address, such as a postcode that does not exist, returns an empty hits list with code 2000
+//
+// Neither returns an error or affects your lookup balance. Check parameter names against this reference, and treat an empty hits list after filtering as a possible bad value, not proof that no address exists.
+//
 // # Address Bias
 //
 // Preface bias searches with bias_ to boost certain address results. Unlike filters, biasing allows unmatched addresses to appear with lower priority.
 //
-// For example, use bias_postcode_area=SW,SE to favour addresses in the SW and SE postcode areas. Invalid bias terms have no effect.
+// For example, use bias_postcode_area=SW,SE to favour addresses in the SW and SE postcode areas. An unrecognised bias name or a value that matches nothing has no effect and returns no error, so a misspelt bias looks like a bias that did nothing.
+//
+// For UK addresses, bias by town with bias_post_town. bias_city applies to other countries only.
 //
 // Multiple bias terms are allowed unless stated otherwise, with a combined maximum of 5.
+//
+// # Results
+//
+// limit defaults to 10 and is capped at 100. A query that is a full UK postcode returns every address at that postcode, up to 100, whatever limit says.
+//
+// Hits are ordered by relevance but carry no score, and the API returns its closest matches even for an unlikely query. A hit is a candidate, not a confirmed match. To check whether an address exists, send it to POST /cleanse/addresses, which returns a match with a confidence score or no match.
 //
 // # Suggestion Format
 //
@@ -308,7 +333,7 @@ func (c *Client) ResolveAddress(ctx context.Context, address string, params *Res
 //
 // If a filter term is invalid, e.g. postcode=SW1A2AAA, the API returns an empty result set and charges no lookup.
 //
-// You can also scope using multiple terms for the same filter with a comma separated list of terms. E.g. Restrict results to E1, E2 and E3 outward codes: postcode_outward=e1,e2,e3. Multiple terms are OR'ed, i.e. the matching result sets are combined.
+// You can also scope using multiple terms for the same filter with a comma-separated list of terms. E.g. Restrict results to E1, E2 and E3 outward codes: postcode_outward=e1,e2,e3. Multiple terms are OR'ed, i.e. the matching result sets are combined.
 //
 // All filters can accept multiple terms unless stated otherwise below.
 //
@@ -326,7 +351,7 @@ func (c *Client) ResolveAddress(ctx context.Context, address string, params *Res
 //
 // If a bias term is invalid, e.g. bias_postcode=SW1A2AAA, no bias is applied.
 //
-// You may scope using multiple terms for the same bias with a comma separated list of terms. E.g. Prefer results in the E1, E2 and E3 outward codes: bias_postcode_outward=e1,e2,e3.
+// You may scope using multiple terms for the same bias with a comma-separated list of terms. E.g. Prefer results in the E1, E2 and E3 outward codes: bias_postcode_outward=e1,e2,e3.
 //
 // All biases can accept multiple terms unless stated otherwise below.
 //

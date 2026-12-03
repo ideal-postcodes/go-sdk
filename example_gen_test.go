@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	idealpostcodes "go.ideal-postcodes.co.uk/sdk"
@@ -33,7 +34,8 @@ func ExampleClient_KeyAvailability() {
 }
 
 func ExampleClient_KeyDetails() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.KeyDetails(context.Background(), "ak_test")
 	if err != nil {
 		log.Fatal(err)
@@ -42,7 +44,8 @@ func ExampleClient_KeyDetails() {
 }
 
 func ExampleClient_UpdateKeyDetails() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.UpdateKeyDetails(context.Background(), "ak_test", idealpostcodes.UpdateKeyDetailsBody{
 		Name:        new("Checkout"),
 		AllowedURLs: new([]string{"https://www.example.com"}),
@@ -54,7 +57,8 @@ func ExampleClient_UpdateKeyDetails() {
 }
 
 func ExampleClient_KeyUsage() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	now := time.Now()
 	res, err := client.KeyUsage(context.Background(), "ak_test", &idealpostcodes.KeyUsageParams{
 		Start: now.AddDate(0, 0, -7),
@@ -70,7 +74,8 @@ func ExampleClient_KeyUsage() {
 }
 
 func ExampleClient_KeyLogs() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	now := time.Now()
 	logs, err := client.KeyLogs(context.Background(), "ak_test", &idealpostcodes.KeyLogsParams{
 		Start: now.AddDate(0, 0, -7),
@@ -173,7 +178,8 @@ func ExampleClient_ResolvePlace() {
 }
 
 func ExampleClient_ListLicensees() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.ListLicensees(context.Background(), "ak_test", &idealpostcodes.ListLicenseesParams{Limit: 10})
 	if err != nil {
 		log.Fatal(err)
@@ -185,7 +191,8 @@ func ExampleClient_ListLicensees() {
 }
 
 func ExampleClient_CreateLicensee() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.CreateLicensee(context.Background(), "ak_test", idealpostcodes.CreateLicenseeBody{
 		Name:      new("Acme Ltd"),
 		Address:   new("9 Malyons Road, Swanley"),
@@ -199,8 +206,9 @@ func ExampleClient_CreateLicensee() {
 }
 
 func ExampleClient_RetrieveLicensee() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
-	res, err := client.RetrieveLicensee(context.Background(), "ak_test", "56a11209ebe230380bf104c3")
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
+	res, err := client.RetrieveLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_ID")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -208,8 +216,9 @@ func ExampleClient_RetrieveLicensee() {
 }
 
 func ExampleClient_DeleteLicensee() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
-	res, err := client.DeleteLicensee(context.Background(), "ak_test", "56a11209ebe230380bf104c3")
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
+	res, err := client.DeleteLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_ID")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -217,8 +226,9 @@ func ExampleClient_DeleteLicensee() {
 }
 
 func ExampleClient_UpdateLicensee() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
-	res, err := client.UpdateLicensee(context.Background(), "ak_test", "56a11209ebe230380bf104c3", idealpostcodes.UpdateLicenseeBody{
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
+	res, err := client.UpdateLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_ID", idealpostcodes.UpdateLicenseeBody{
 		Name: new("Acme Limited"),
 	})
 	if err != nil {
@@ -228,8 +238,9 @@ func ExampleClient_UpdateLicensee() {
 }
 
 func ExampleClient_RegenerateLicenseeKey() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
-	res, err := client.RegenerateLicenseeKey(context.Background(), "ak_test", "56a11209ebe230380bf104c3")
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
+	res, err := client.RegenerateLicenseeKey(context.Background(), "ak_test", "YOUR_LICENSEE_ID")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -237,7 +248,8 @@ func ExampleClient_RegenerateLicenseeKey() {
 }
 
 func ExampleClient_ListConfigs() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.ListConfigs(context.Background(), "ak_test")
 	if err != nil {
 		log.Fatal(err)
@@ -248,7 +260,8 @@ func ExampleClient_ListConfigs() {
 }
 
 func ExampleClient_CreateConfig() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.CreateConfig(context.Background(), "ak_test", idealpostcodes.CreateConfigBody{
 		Name:    "woocommerce",
 		Payload: `{"removeOrganisation":false}`,
@@ -269,7 +282,8 @@ func ExampleClient_RetrieveConfig() {
 }
 
 func ExampleClient_DeleteConfig() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.DeleteConfig(context.Background(), "ak_test", "woocommerce")
 	if err != nil {
 		log.Fatal(err)
@@ -278,7 +292,8 @@ func ExampleClient_DeleteConfig() {
 }
 
 func ExampleClient_UpdateConfig() {
-	client := idealpostcodes.NewClient("ak_test", idealpostcodes.WithManagementKey("uk_test"))
+	client := idealpostcodes.NewClient("ak_test",
+		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
 	res, err := client.UpdateConfig(context.Background(), "ak_test", "woocommerce", idealpostcodes.UpdateConfigBody{
 		Payload: new(`{"removeOrganisation":true}`),
 	})

@@ -724,9 +724,9 @@ type Address struct {
 	//
 	// May not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey's AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.
 	//
-	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12 digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this datapoint to be corrupted.
+	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this datapoint to be corrupted.
 	//
-	// Take special care when storing UPRN. As a 12 digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.
+	// Take special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.
 	UPRN string `json:"uprn"`
 	// UDPRN stands for 'Unique Delivery Point Reference Number'. Royal Mail assigns a unique UDPRN code for each premise on PAF. Simple, unique reference number for each Delivery Point. Unlikely to be reused when an address expires.
 	//
@@ -888,9 +888,9 @@ type AddressListItem struct {
 	//
 	// May not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey's AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.
 	//
-	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12 digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this datapoint to be corrupted.
+	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this datapoint to be corrupted.
 	//
-	// Take special care when storing UPRN. As a 12 digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.
+	// Take special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.
 	UPRN string `json:"uprn"`
 	// UDPRN stands for 'Unique Delivery Point Reference Number'. Royal Mail assigns a unique UDPRN code for each premise on PAF. Simple, unique reference number for each Delivery Point. Unlikely to be reused when an address expires.
 	//
@@ -1047,6 +1047,7 @@ type AutocompleteResponse struct {
 
 // AutocompleteResult is the AutocompleteResponseResult object.
 type AutocompleteResult struct {
+	// UK hits (the default GBR context) take the UK Address Suggestion shape, with udprn, optional umprn and populated urls. Hits in other contexts take the Address Suggestion shape, whose urls is empty.
 	Hits []AutocompleteResultHit `json:"hits"`
 }
 
@@ -2188,7 +2189,7 @@ type GbrCleanseMatch struct {
 	Match Address `json:"match"`
 	// The number of addresses we matched to the input. We return the closest match by default.
 	Count int `json:"count"`
-	// A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 12 Pye Green Road) will have a fit of 1 even though it is missing post town and postcode. Its confidence score will be less than 1 however because it is missing some crucial elements.
+	// A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 12 Pye Green Road) will have a fit of 1 even though it is missing post town and postcode. Its confidence score will be less than 1, however, because it is missing some crucial elements.
 	Fit float64 `json:"fit"`
 	// A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements.
 	Confidence float64 `json:"confidence"`
@@ -4417,7 +4418,7 @@ type SwtAddress struct {
 //
 // UK Address Suggestions will return a UDPRN attribute if it references a deliverable endpoint found on Royal Mail's Postcode Address File dataset.
 //
-// UK Address Suggestion will return a UMPRN if it references a multiple occupancy premise found on Royal Mail's Multiple Residence dataset.
+// UK Address Suggestions will return a UMPRN if it references a multiple occupancy premise found on Royal Mail's Multiple Residence dataset.
 type UkAddressSuggestion struct {
 	// Globally unique internally generated identifier for an address
 	ID string `json:"id"`
