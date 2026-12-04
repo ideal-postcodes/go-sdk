@@ -31,7 +31,7 @@ import (
 //
 // # Suggestions
 //
-// If a postcode cannot be found, the API returns up to 10 of the closest matching postcodes. It corrects common errors first (e.g. mixing up O and 0 or I and 1).
+// If a postcode cannot be found, the API returns the closest matching postcodes. It corrects common errors first (e.g. mixing up O and 0 or I and 1).
 //
 // If the suggestion list is small (fewer than 3), the correct postcode is likely to be among them. Notify the user or trigger new searches immediately.
 //
@@ -228,7 +228,7 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 //
 // Step 2 decrements your lookup balance.
 //
-// Step 1 is not a free standalone resource. We rate limit and then suspend integrations that repeatedly make autocomplete requests without a paid Step 2 request.
+// Step 1 does not draw on your balance, but it is meant to be followed by Step 2. We rate limit and then suspend integrations that repeatedly fetch suggestions without resolving any.
 //
 // # Context
 //
@@ -238,9 +238,11 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 //
 // # Query Filters
 //
-// Refine results by appending filters to your querystring, e.g. postcode=sw1a2aa for postcode SW1A 2AA.
+// Refine results with filter parameters, e.g. postcode=sw1a2aa restricts results to postcode SW1A 2AA.
 //
 // UK filter values ignore case. Postcode and post town filters also ignore spaces, so postcode=sw1a2aa and postcode=SW1A 2AA are the same filter. Stripping spaces can change the meaning of a partial value: postcode_outward=TA1 2 is read as TA12, a different district. Send whole outward codes, sectors and postcodes.
+//
+// For UK addresses, filter by town with post_town and by postcode with postcode, rather than city and postal_code.
 //
 // To apply multiple filter terms, use a comma-separated list, e.g. postcode_outward=e1,e2,e3 combines result sets for E1, E2 and E3. Unless otherwise specified, all filters support multiple terms.
 //
@@ -293,7 +295,7 @@ func (c *Client) FindAddress(ctx context.Context, params *FindAddressParams) (*A
 
 // ResolveAddress returns the complete address for an autocomplete suggestion, identified by its address ID.
 //
-// This is the step of the autocomplete flow that costs a lookup. Fetching suggestions is free.
+// This is the step of the autocomplete flow that costs a lookup. Fetching suggestions does not draw on your balance.
 //
 // The API returns resolved addresses, including addresses outside the UK, in a UK format (up to 3 address lines) using UK nomenclature such as postcode and county.
 //
@@ -323,13 +325,13 @@ func (c *Client) ResolveAddress(ctx context.Context, address string, params *Res
 //
 // # Reverse Geocoding
 //
-// Return the addresses around a point with the lon= and lat= querystring arguments. The search radius is 100m and the API sorts addresses by distance from the point.
+// Return the addresses around a point with the lon and lat parameters. The search radius is 100m and the API sorts addresses by distance from the point.
 //
 // # Filters
 //
-// Narrow your results by adding filters to your query string that correspond with an address attribute.
+// Narrow your results with filter parameters that correspond with an address attribute.
 //
-// For instance, you can restrict to postcode SW1A 2AA by appending postcode=sw1a2aa.
+// For instance, postcode=sw1a2aa restricts results to postcode SW1A 2AA.
 //
 // If a filter term is invalid, e.g. postcode=SW1A2AAA, the API returns an empty result set and charges no lookup.
 //

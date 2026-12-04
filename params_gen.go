@@ -34,7 +34,7 @@ type PostcodesParams struct {
 	//
 	// Removes organisation and department names from the address lines (line_1, line_2, ...). Remaining lines move up. Useful when delivering to people rather than businesses.
 	//
-	// Set remove_organisation=true to enable.
+	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
 	//
@@ -169,7 +169,7 @@ type AddressCleanseParams struct {
 	//
 	// Removes organisation and department names from the address lines (line_1, line_2, ...). Remaining lines move up. Useful when delivering to people rather than businesses.
 	//
-	// Set remove_organisation=true to enable.
+	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
 	//
@@ -239,7 +239,7 @@ type FindAddressParams struct {
 	//
 	// Biases search based on approximate geolocation of IP address.
 	//
-	// Set bias_ip=true to enable.
+	// Set to true to enable.
 	//
 	// Known values: "true".
 	BiasIP string
@@ -325,7 +325,7 @@ type FindAddressParams struct {
 	BiasCountry string
 	// Filter by postal code
 	//
-	// Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (941021234); filter on postal_code_3 for a five digit ZIP. For UK addresses use postcode.
+	// Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (941021234); filter on postal_code_3 for a five digit ZIP.
 	PostalCode string
 	// Filter by postal code prefix
 	//
@@ -337,7 +337,7 @@ type FindAddressParams struct {
 	PostalCode3 string
 	// Filter by city
 	//
-	// Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so San Francisco and sanfrancisco match the same addresses. For UK addresses use post_town.
+	// Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so San Francisco and sanfrancisco match the same addresses.
 	City string
 	// Filter by state
 	//
@@ -444,7 +444,7 @@ type ResolveAddressParams struct {
 	//
 	// Removes organisation and department names from the address lines (line_1, line_2, ...). Remaining lines move up. Useful when delivering to people rather than businesses.
 	//
-	// Set remove_organisation=true to enable.
+	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
 	//
@@ -594,7 +594,7 @@ type AddressesParams struct {
 	//
 	// Removes organisation and department names from the address lines (line_1, line_2, ...). Remaining lines move up. Useful when delivering to people rather than businesses.
 	//
-	// Set remove_organisation=true to enable.
+	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
 	//
@@ -645,7 +645,7 @@ func (p *AddressesParams) values(q url.Values) url.Values {
 // FindPlaceParams holds the optional query parameters of [Client.FindPlace].
 // A field left at its zero value is not sent.
 type FindPlaceParams struct {
-	// Specifies the place to query. Can be shortened to q=
+	// Specifies the place to query. q is accepted as an alias.
 	Query string
 	// Filter by Country
 	//
@@ -653,9 +653,9 @@ type FindPlaceParams struct {
 	//
 	// Filter by multiple countries with a comma separated list. E.g. GBR,IRL
 	CountryISO string
-	// Bias by Country
-	// Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-	// Bias by multiple countries with a comma separated list. E.g. GBR,IRL
+	// Bias by country ISO code
+	// Boost addresses in the given country, as a 3 letter ISO 3166-1 code.
+	// Bias by multiple countries with a comma-separated list, e.g. GBR,IRL.
 	BiasCountryISO string
 	// Bias by Geolocation
 	//
@@ -667,7 +667,7 @@ type FindPlaceParams struct {
 	//
 	// Biases search based on approximate geolocation of IP address.
 	//
-	// Set bias_ip=true to enable.
+	// Set to true to enable.
 	//
 	// Known values: "true".
 	BiasIP string
@@ -717,7 +717,7 @@ type ListLicenseesParams struct {
 	//
 	// By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
 	Limit int
-	// Filter results by licensee name. Can be shortened to q=
+	// Filter results by licensee name. q is accepted as an alias.
 	Query string
 }
 
