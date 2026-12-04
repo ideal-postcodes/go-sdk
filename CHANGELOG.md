@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-04)
+
+### Features
+
+* Email and phone test values across specs, SDKs, docs and skills
+
 ## 0.1.2 (2026-12-04)
 
 ### Bug Fixes
