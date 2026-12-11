@@ -174,7 +174,11 @@ func ExampleClient_ResolvePlace() {
 	}
 	place := res.Result
 	fmt.Printf("%s (%s)\n", place.DescriptiveName, place.CountryISO)
-	fmt.Printf("%s, %s\n", place.Latitude, place.Longitude)
+	// Latitude and Longitude are Scalar: ok is false when the place has no coordinates.
+	if lat, ok := place.Latitude.Float64(); ok {
+		lon, _ := place.Longitude.Float64()
+		fmt.Printf("%.5f, %.5f\n", lat, lon)
+	}
 }
 
 func ExampleClient_ListLicensees() {
@@ -208,7 +212,7 @@ func ExampleClient_CreateLicensee() {
 func ExampleClient_RetrieveLicensee() {
 	client := idealpostcodes.NewClient("ak_test",
 		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
-	res, err := client.RetrieveLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_ID")
+	res, err := client.RetrieveLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_KEY")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -218,7 +222,7 @@ func ExampleClient_RetrieveLicensee() {
 func ExampleClient_DeleteLicensee() {
 	client := idealpostcodes.NewClient("ak_test",
 		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
-	res, err := client.DeleteLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_ID")
+	res, err := client.DeleteLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_KEY")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -228,19 +232,19 @@ func ExampleClient_DeleteLicensee() {
 func ExampleClient_UpdateLicensee() {
 	client := idealpostcodes.NewClient("ak_test",
 		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
-	res, err := client.UpdateLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_ID", idealpostcodes.UpdateLicenseeBody{
-		Name: new("Acme Limited"),
+	res, err := client.UpdateLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_KEY", idealpostcodes.UpdateLicenseeBody{
+		Whitelist: &[]string{"https://www.example.com"},
 	})
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(res.Result.Name)
+	fmt.Println(res.Result.Whitelist)
 }
 
 func ExampleClient_RegenerateLicenseeKey() {
 	client := idealpostcodes.NewClient("ak_test",
 		idealpostcodes.WithManagementKey(os.Getenv("IDPC_MANAGEMENT_KEY")))
-	res, err := client.RegenerateLicenseeKey(context.Background(), "ak_test", "YOUR_LICENSEE_ID")
+	res, err := client.RegenerateLicenseeKey(context.Background(), "ak_test", "YOUR_LICENSEE_KEY")
 	if err != nil {
 		log.Fatal(err)
 	}

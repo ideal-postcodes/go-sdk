@@ -37,9 +37,7 @@ type PostcodesParams struct {
 	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
-	//
-	// Known values: "true".
-	RemoveOrganisation string
+	RemoveOrganisation bool
 	// Filter by Dataset
 	//
 	// Comma-separated list of datasets to search within.
@@ -59,7 +57,7 @@ func (p *PostcodesParams) values(q url.Values) url.Values {
 	addString(q, "filter", p.Filter)
 	addInt(q, "page", int64(p.Page))
 	addString(q, "tags", p.Tags)
-	addString(q, "remove_organisation", p.RemoveOrganisation)
+	addBool(q, "remove_organisation", p.RemoveOrganisation)
 	addList(q, "dataset", p.Dataset)
 	addString(q, "context", p.Context)
 	return q
@@ -172,9 +170,7 @@ type AddressCleanseParams struct {
 	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
-	//
-	// Known values: "true".
-	RemoveOrganisation string
+	RemoveOrganisation bool
 	// Identify the country of the address to cleanse. Defaults to UK (GBR)
 	Context string
 }
@@ -184,7 +180,7 @@ func (p *AddressCleanseParams) values(q url.Values) url.Values {
 		return q
 	}
 	addString(q, "tags", p.Tags)
-	addString(q, "remove_organisation", p.RemoveOrganisation)
+	addBool(q, "remove_organisation", p.RemoveOrganisation)
 	addString(q, "context", p.Context)
 	return q
 }
@@ -240,9 +236,7 @@ type FindAddressParams struct {
 	// Biases search based on approximate geolocation of IP address.
 	//
 	// Set to true to enable.
-	//
-	// Known values: "true".
-	BiasIP string
+	BiasIP bool
 	// Filter by Bounding Box
 	//
 	// Restrict search to a geospatial box determined by the "top-left" and "bottom-right" geolocations.
@@ -374,15 +368,11 @@ type FindAddressParams struct {
 	// Filter by PO Box
 	//
 	// true restricts results to PO Box addresses; false excludes them. For US addresses this is derived from the USPS record type (P).
-	//
-	// Known values: "true", "false".
-	IsPobox string
+	IsPobox *bool
 	// Filter by business address
 	//
 	// true restricts results to business addresses; false excludes them. For US addresses this is derived from the USPS record type (F, a firm record).
-	//
-	// Known values: "true", "false".
-	IsBusiness string
+	IsBusiness *bool
 }
 
 func (p *FindAddressParams) values(q url.Values) url.Values {
@@ -394,7 +384,7 @@ func (p *FindAddressParams) values(q url.Values) url.Values {
 	addString(q, "context", p.Context)
 	addInt(q, "limit", int64(p.Limit))
 	addString(q, "bias_lonlat", p.BiasLonlat)
-	addString(q, "bias_ip", p.BiasIP)
+	addBool(q, "bias_ip", p.BiasIP)
 	addString(q, "box", p.Box)
 	addString(q, "postcode_outward", p.PostcodeOutward)
 	addString(q, "postcode", p.Postcode)
@@ -424,8 +414,8 @@ func (p *FindAddressParams) values(q url.Values) url.Values {
 	addString(q, "bias_city", p.BiasCity)
 	addString(q, "bias_state", p.BiasState)
 	addString(q, "bias_state_code", p.BiasStateCode)
-	addString(q, "is_pobox", p.IsPobox)
-	addString(q, "is_business", p.IsBusiness)
+	addOptionalBool(q, "is_pobox", p.IsPobox)
+	addOptionalBool(q, "is_business", p.IsBusiness)
 	return q
 }
 
@@ -447,9 +437,7 @@ type ResolveAddressParams struct {
 	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
-	//
-	// Known values: "true".
-	RemoveOrganisation string
+	RemoveOrganisation bool
 }
 
 func (p *ResolveAddressParams) values(q url.Values) url.Values {
@@ -457,7 +445,7 @@ func (p *ResolveAddressParams) values(q url.Values) url.Values {
 		return q
 	}
 	addString(q, "tags", p.Tags)
-	addString(q, "remove_organisation", p.RemoveOrganisation)
+	addBool(q, "remove_organisation", p.RemoveOrganisation)
 	return q
 }
 
@@ -597,9 +585,7 @@ type AddressesParams struct {
 	// Set to true to enable.
 	//
 	// organisation_name, department_name and the native record are unchanged. If removing the organisation and department would leave no address lines (e.g. Asda PLC, London, SW1A 1AA), they are kept and the lines are returned unchanged. Building and farm names (e.g. hofname, adressetilleggsnavn, bdg_name) are not removed.
-	//
-	// Known values: "true".
-	RemoveOrganisation string
+	RemoveOrganisation bool
 	// Filter by Dataset
 	//
 	// Comma-separated list of datasets to search within.
@@ -637,7 +623,7 @@ func (p *AddressesParams) values(q url.Values) url.Values {
 	addString(q, "bias_country", p.BiasCountry)
 	addString(q, "bias_lonlat", p.BiasLonlat)
 	addString(q, "tags", p.Tags)
-	addString(q, "remove_organisation", p.RemoveOrganisation)
+	addBool(q, "remove_organisation", p.RemoveOrganisation)
 	addList(q, "dataset", p.Dataset)
 	return q
 }
@@ -668,9 +654,7 @@ type FindPlaceParams struct {
 	// Biases search based on approximate geolocation of IP address.
 	//
 	// Set to true to enable.
-	//
-	// Known values: "true".
-	BiasIP string
+	BiasIP bool
 }
 
 func (p *FindPlaceParams) values(q url.Values) url.Values {
@@ -681,7 +665,7 @@ func (p *FindPlaceParams) values(q url.Values) url.Values {
 	addString(q, "country_iso", p.CountryISO)
 	addString(q, "bias_country_iso", p.BiasCountryISO)
 	addString(q, "bias_lonlat", p.BiasLonlat)
-	addString(q, "bias_ip", p.BiasIP)
+	addBool(q, "bias_ip", p.BiasIP)
 	return q
 }
 
@@ -812,9 +796,7 @@ type PhoneNumberValidationParams struct {
 	// When set to true, the API retrieves and populates the current network of the phone number.
 	//
 	// This operation can be slow, depending on the network and local conditions.
-	//
-	// Known values: "true".
-	CurrentCarrier string
+	CurrentCarrier bool
 	// Tags
 	//
 	// A comma separated list of tags to query over.
@@ -829,7 +811,7 @@ func (p *PhoneNumberValidationParams) values(q url.Values) url.Values {
 	if p == nil {
 		return q
 	}
-	addString(q, "current_carrier", p.CurrentCarrier)
+	addBool(q, "current_carrier", p.CurrentCarrier)
 	addString(q, "tags", p.Tags)
 	return q
 }
