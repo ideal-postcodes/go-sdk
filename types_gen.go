@@ -21,7 +21,7 @@ type APIKey struct {
 	Available bool `json:"available"`
 }
 
-// APIKeyAutomatedTopup: Automated topup status
+// APIKeyAutomatedTopup: Automated top-up status
 type APIKeyAutomatedTopup struct {
 	// Indicates whether automated top-ups are enabled
 	Enabled bool `json:"enabled"`
@@ -127,6 +127,8 @@ type APIKeyDatasets struct {
 	Gbrcleanse bool `json:"gbrcleanse"`
 	// US CASS Cleanse
 	Uspscleanse bool `json:"uspscleanse"`
+	// Canada: address validation against Canada Post data
+	Serp bool `json:"serp"`
 }
 
 // APIKeyDetails is the API Key Details object.
@@ -157,7 +159,7 @@ type APIKeyDetails struct {
 	Notifications APIKeyNotifications `json:"notifications"`
 	// Indicates which datasets are available and added by default to the address responses
 	Datasets APIKeyDatasets `json:"datasets"`
-	// Automated topup status
+	// Automated top-up status
 	AutomatedTopups APIKeyAutomatedTopup `json:"automated_topups"`
 	// Current balance purchases attached to key.
 	CurrentPurchases []APIKeyCurrentPurchase `json:"current_purchases"`
@@ -237,7 +239,7 @@ type APIKeyUsageResponse struct {
 	Message string `json:"message"`
 }
 
-// AbAddress is an address from Ordnance Survey's AddressBase Core, a flat cut of the approved addresses in Great Britain. Each record is one UPRN drawn from the local authority gazetteers: the National Land and Property Gazetteer for England and Wales, the One Scotland Address Gazetteer for Scotland. It carries the Royal Mail delivery point where one has been matched, property level coordinates, a classification (classification_code), the key identifiers (uprn, parent_uprn, udprn, usrn, toid), the contributing authority (gss_code), coordinate quality (rpc) and the change the latest supply applied (change_code). Ordnance Survey publishes around 35 million records and refreshes them weekly.
+// AbAddress is an address from Ordnance Survey's AddressBase Core, a flat cut of the approved addresses in Great Britain. Each record is one UPRN drawn from the local authority gazetteers: the National Land and Property Gazetteer for England and Wales, the One Scotland Address Gazetteer for Scotland. It carries the Royal Mail delivery point where one has been matched, property-level coordinates, a classification (classification_code), the key identifiers (uprn, parent_uprn, udprn, usrn, toid), the contributing authority (gss_code), coordinate quality (rpc) and the change the latest supply applied (change_code). Ordnance Survey publishes around 35 million records and refreshes them weekly.
 //
 // How it differs from the neighbouring datasets:
 //
@@ -247,13 +249,13 @@ type APIKeyUsageResponse struct {
 type AbAddress struct {
 	// Globally unique internally generated identifier for an address
 	ID string `json:"id"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	CountryISO string `json:"country_iso"`
 	// Indicates the provenance of an address
 	//
 	// Known values: "ab".
 	Dataset string `json:"dataset"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	Language string `json:"language"`
 	// First Address Line. Often contains premise and thoroughfare information. In the case of a commercial premise, the first line is always the full name of the registered organisation. Never empty.
 	Line1 string `json:"line_1"`
@@ -287,7 +289,7 @@ type AbAddress struct {
 	SingleAddressLine string `json:"single_address_line"`
 	// Street / Road name for the address record.
 	StreetName string `json:"street_name"`
-	// A locality defines an area or geographical identifier within a town, village or hamlet. Locality represents the lower level geographical area. The locality field should be used in conjunction with the town name and street description fields to uniquely identify geographic area where there may be more than one within an administrative area.
+	// A locality defines an area or geographical identifier within a town, village or hamlet. Locality represents the lower level geographical area. The locality field should be used in conjunction with the town name and street description fields to uniquely identify a geographic area where there may be more than one within an administrative area.
 	Locality string `json:"locality"`
 	// Geographical town name assigned by the Local Authority. Note this can differ from the post town assigned by Royal Mail.
 	TownName string `json:"town_name"`
@@ -323,7 +325,7 @@ type AbAddress struct {
 	Organisation string `json:"organisation"`
 	// Full country names (ISO 3166)
 	Country string `json:"country"`
-	// Since postal, administrative or traditional counties may not apply to some addresses, the county field is designed to return whatever county data is available. Normally, the postal county is returned. If this is not present, the county field will fall back to the administrative county. If the administrative county is also not present, the county field will fall back to the traditional county. May be empty in cases where no administrative, postal or traditional county present.
+	// Since postal, administrative or traditional counties may not apply to some addresses, the county field is designed to return whatever county data is available. Normally, the postal county is returned. If this is not present, the county field will fall back to the administrative county. If the administrative county is also not present, the county field will fall back to the traditional county. May be empty in cases where no administrative, postal or traditional county is present.
 	County string `json:"county"`
 	// The current district/unitary authority to which the postcode has been assigned.
 	District string `json:"district"`
@@ -694,13 +696,13 @@ type Address struct {
 	ID string `json:"id"`
 	// Indicates the provenance of an address.
 	Dataset string `json:"dataset"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	CountryISO2 string `json:"country_iso_2"`
 	// Full country names (ISO 3166)
 	Country string `json:"country"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	Language string `json:"language"`
 	// First address line. Often contains premise and thoroughfare information. For a commercial premise the first line is the full name of the registered organisation. Never empty.
 	Line1 string `json:"line_1"`
@@ -716,7 +718,7 @@ type Address struct {
 	County string `json:"county"`
 	// Short code representing the county or province. May be empty ("")
 	CountyCode string `json:"county_code"`
-	// UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.
+	// UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each piece of land or property.
 	//
 	// Up to 12 digits in length.
 	//
@@ -724,7 +726,7 @@ type Address struct {
 	//
 	// May not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey's AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.
 	//
-	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this datapoint to be corrupted.
+	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this data point to be corrupted.
 	//
 	// Take special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.
 	UPRN string `json:"uprn"`
@@ -820,7 +822,7 @@ type Address struct {
 	Latitude Scalar `json:"latitude"`
 	// Eastings reference using the Ordnance Survey National Grid reference system (https://en.wikipedia.org/wiki/Ordnance_Survey_National_Grid).
 	//
-	// Northern Ireland Eastings uses the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
+	// Northern Ireland Eastings use the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
 	//
 	// Metres from origin. E.g. 550458
 	//
@@ -828,7 +830,7 @@ type Address struct {
 	Eastings Scalar `json:"eastings"`
 	// Northings reference using the Ordnance Survey National Grid reference system (https://en.wikipedia.org/wiki/Ordnance_Survey_National_Grid).
 	//
-	// Northern Ireland Northings uses the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
+	// Northern Ireland Northings use the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
 	//
 	// Metres from origin. E.g. 180458
 	//
@@ -858,13 +860,13 @@ type AddressListItem struct {
 	ID string `json:"id"`
 	// Indicates the provenance of an address.
 	Dataset string `json:"dataset"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	CountryISO2 string `json:"country_iso_2"`
 	// Full country names (ISO 3166)
 	Country string `json:"country"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	Language string `json:"language"`
 	// First address line. Often contains premise and thoroughfare information. For a commercial premise the first line is the full name of the registered organisation. Never empty.
 	Line1 string `json:"line_1"`
@@ -880,7 +882,7 @@ type AddressListItem struct {
 	County string `json:"county"`
 	// Short code representing the county or province. May be empty ("")
 	CountyCode string `json:"county_code"`
-	// UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.
+	// UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each piece of land or property.
 	//
 	// Up to 12 digits in length.
 	//
@@ -888,7 +890,7 @@ type AddressListItem struct {
 	//
 	// May not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey's AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.
 	//
-	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this datapoint to be corrupted.
+	// Although UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer Number.MAX_SAFE_INTEGER in most browsers causing this data point to be corrupted.
 	//
 	// Take special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.
 	UPRN string `json:"uprn"`
@@ -984,7 +986,7 @@ type AddressListItem struct {
 	Latitude Scalar `json:"latitude"`
 	// Eastings reference using the Ordnance Survey National Grid reference system (https://en.wikipedia.org/wiki/Ordnance_Survey_National_Grid).
 	//
-	// Northern Ireland Eastings uses the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
+	// Northern Ireland Eastings use the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
 	//
 	// Metres from origin. E.g. 550458
 	//
@@ -992,7 +994,7 @@ type AddressListItem struct {
 	Eastings Scalar `json:"eastings"`
 	// Northings reference using the Ordnance Survey National Grid reference system (https://en.wikipedia.org/wiki/Ordnance_Survey_National_Grid).
 	//
-	// Northern Ireland Northings uses the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
+	// Northern Ireland Northings use the Irish Grid Reference System (https://en.wikipedia.org/wiki/Irish_grid_reference_system).
 	//
 	// Metres from origin. E.g. 180458
 	//
@@ -1053,11 +1055,11 @@ type AutocompleteResult struct {
 
 // AvailableContext is the AvailableContext object.
 type AvailableContext struct {
-	// 3 letter ISO code
+	// 3-letter ISO code
 	ISO3 string `json:"iso_3"`
-	// 2 letter ISO code
+	// 2-letter ISO code
 	ISO2 string `json:"iso_2"`
-	// Country descriptor to show in Address Finder
+	// Country descriptor to show in an address autocomplete widget
 	Description string `json:"description"`
 	// Emoji text icon
 	Emoji string `json:"emoji"`
@@ -1079,15 +1081,15 @@ type BanAddress struct {
 	//
 	// Known values: "France".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "FRA".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "FR".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "fr".
 	Language string `json:"language"`
@@ -1095,7 +1097,7 @@ type BanAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Address string `json:"address"`
-	// First address line (house number, suffix, and street name).
+	// First address line (house number, suffix and street name).
 	//
 	// Can be null if not present.
 	Line1 *string `json:"line_1"`
@@ -1175,15 +1177,15 @@ type BevAddress struct {
 	//
 	// Known values: "Austria".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "AUT".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "AT".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "de".
 	Language string `json:"language"`
@@ -1344,15 +1346,15 @@ type CannarAddress struct {
 	//
 	// Known values: "Canada".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "CAN".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "CA".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "en", "fr".
 	Language string `json:"language"`
@@ -1643,11 +1645,11 @@ type EcadAddress struct {
 	ID string `json:"id"`
 	// Known values: "ecad".
 	Dataset string `json:"dataset"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "IRL".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "IE".
 	CountryISO2 string `json:"country_iso_2"`
@@ -1655,7 +1657,7 @@ type EcadAddress struct {
 	//
 	// Known values: "Ireland".
 	Country string `json:"country"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "en", "ga".
 	Language string `json:"language"`
@@ -1702,7 +1704,7 @@ type EcadAddress struct {
 	PrimaryThoroughfare string `json:"primary_thoroughfare"`
 	// It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.
 	//
-	// Secondary thoroughfare are generally used to assist locating a primary thoroughfare.
+	// Secondary thoroughfares are generally used to assist locating a primary thoroughfare.
 	SecondaryThoroughfare string `json:"secondary_thoroughfare"`
 	// First locality elements which can refer to areas, districts, industrial estates, towns, etc.
 	//
@@ -1724,13 +1726,13 @@ type EcadAddress struct {
 	//
 	// The name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".
 	//
-	// The post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:
+	// The post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:
 	//
 	// "A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."
 	TertiaryLocality string `json:"tertiary_locality"`
 	// One of the 26 Counties in the Republic of Ireland. These counties are sub-national divisions used for the purposes of administrative, geographical and political demarcation. Post County is the County associated with the Post Town, not the geographic county in which the building is located. The Post County is normally used as part of the Postal Address with some exceptions e.g. Dublin Postal Districts where the Post County is not used and some Post Towns (e.g. Tipperary, Kildare, etc.) that have the same name as the Post County.
 	PostCounty string `json:"post_county"`
-	// The seven character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. A65 F4E2.
+	// The seven-character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. A65 F4E2.
 	//
 	// The Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.
 	Eircode string `json:"eircode"`
@@ -1768,7 +1770,7 @@ type EcadAddress struct {
 	SecondaryLocalityID *string `json:"secondary_locality_id,omitempty"`
 	// The name of the post town associated with the premises for postal delivery purposes. Returned in the language given by language, and mirrors tertiary_locality for this dataset.
 	//
-	// The post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:
+	// The post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:
 	//
 	// "A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as post towns, chosen because of their accessibility and convenience."
 	PostTown *string `json:"post_town,omitempty"`
@@ -1790,11 +1792,11 @@ type EcadAddress struct {
 	//
 	// Returns true if address is in a Gaeltacht area and false if not.
 	Gaeltacht *bool `json:"gaeltacht,omitempty"`
-	// Addresses points can assume one of the following values:
+	// Address points can assume one of the following values:
 	//
-	//   - Residential Address Point. This type of address point has one residential addresses associated with it.
-	//   - Non-Residential Address Point. This type of address point has one or more non-residential address (business, club or other organisation) associated with it.
-	//   - Mixed Address Point. This is a special case where the residential and non residential addresses in the building are essentially the same address. The typical example is a farm house on an active farm. It is important to note that this is a special case. In general a building with both residential and non-residential addresses (e.g. an apartment over a shop) will receive two address points, one commercial and one residential, and hence two Eircodes.
+	//   - Residential Address Point. This type of address point has one residential address associated with it.
+	//   - Non-Residential Address Point. This type of address point has one or more non-residential addresses (business, club or other organisation) associated with it.
+	//   - Mixed Address Point. This is a special case where the residential and non-residential addresses in the building are essentially the same address. The typical example is a farmhouse on an active farm. It is important to note that this is a special case. In general a building with both residential and non-residential addresses (e.g. an apartment over a shop) will receive two address points, one commercial and one residential, and hence two Eircodes.
 	//
 	// Buildings can contain multiple address points of type Residential and/or Non-Residential.
 	AddressType *string `json:"address_type,omitempty"`
@@ -1804,14 +1806,14 @@ type EcadAddress struct {
 	//   - Multi Occupancy Residential Building. This type of building contains multiple residential addresses.
 	//   - Single Occupancy Non-Residential Building. This type of building contains one non-residential address (business, club or other organisation).
 	//   - Multi Occupancy Non-Residential Building. This type of building contains multiple non-residential addresses (business, club or other organisation).
-	//   - Multi Occupancy Mixed Use Building. This type of building contains multiple residential and non- residential addresses.
+	//   - Multi Occupancy Mixed Use Building. This type of building contains multiple residential and non-residential addresses.
 	//
-	// Buildings can also have a more specific address types such as a Hospital, School, Shopping Centre, etc.
+	// Buildings can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.
 	BuildingAddressType *string `json:"building_address_type,omitempty"`
 	// The building group type can be:
 	//
 	//   - Residential Building Group. This type of building group contains buildings with residential addresses only.
-	//   - Non-Residential Building Group This type of building group contains buildings with non-residential addresses (business, club or other organisation) only.
+	//   - Non-Residential Building Group. This type of building group contains buildings with non-residential addresses (business, club or other organisation) only.
 	//   - Mixed Building Group. This type of building group contains buildings with residential and non-residential addresses. Can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.
 	//
 	// Building groups can also have a more specific address type such as a Hospital, School, Shopping Centre, etc.
@@ -1925,11 +1927,11 @@ type EcafAddress struct {
 	ID string `json:"id"`
 	// Known values: "ecaf".
 	Dataset string `json:"dataset"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "IRL".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "IE".
 	CountryISO2 string `json:"country_iso_2"`
@@ -1937,7 +1939,7 @@ type EcafAddress struct {
 	//
 	// Known values: "Ireland".
 	Country string `json:"country"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "en", "ga".
 	Language string `json:"language"`
@@ -1984,7 +1986,7 @@ type EcafAddress struct {
 	PrimaryThoroughfare string `json:"primary_thoroughfare"`
 	// It is never present without a primary thoroughfare. The primary thoroughfare is dependent on the secondary thoroughfare and appears before the secondary thoroughfare in any address.
 	//
-	// Secondary thoroughfare are generally used to assist locating a primary thoroughfare.
+	// Secondary thoroughfares are generally used to assist locating a primary thoroughfare.
 	SecondaryThoroughfare string `json:"secondary_thoroughfare"`
 	// First locality elements which can refer to areas, districts, industrial estates, towns, etc.
 	//
@@ -2006,13 +2008,13 @@ type EcafAddress struct {
 	//
 	// The name of the post town associated with the premises for postal delivery purposes. This includes Dublin Postal Districts "Dublin 1" to "Dublin 24".
 	//
-	// The post town is a significant element of the Postal Address, however it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:
+	// The post town is a significant element of the Postal Address, but it is not always populated in an address. The official post office guide, Eolaí an Phoist, describes post towns in the following manner:
 	//
 	// "A provincial postal address may include the name of a town or village several miles distant, with which the addressee has little or no connection, and, in some places, especially if this residence happens to be near a county boundary, the name of the neighbouring county instead of the county in which he actually resides. The explanation is that the main mail despatches have to be sent for more detailed sub division to certain centres known as POST TOWNS, chosen because of their accessibility and convenience."
 	TertiaryLocality string `json:"tertiary_locality"`
 	// One of the 26 Counties in the Republic of Ireland. These counties are sub-national divisions used for the purposes of administrative, geographical and political demarcation. Post County is the County associated with the Post Town, not the geographic county in which the building is located. The Post County is normally used as part of the Postal Address with some exceptions e.g. Dublin Postal Districts where the Post County is not used and some Post Towns (e.g. Tipperary, Kildare, etc.) that have the same name as the Post County.
 	PostCounty string `json:"post_county"`
-	// The seven character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. A65 F4E2.
+	// The seven-character Eircode has an A65 F4E2 format. The Eircode is a mandatory address element. The last line of a Postal Address will contain the Eircode, displayed with a space. e.g. A65 F4E2.
 	//
 	// The Eircode is always the last line of a Postal Address generated within the state, e.g. if an address has four lines then the Eircode will be on its own on Address Line 5. For inbound international mail the country name IRELAND should be appended as the last line of the Postal Address.
 	Eircode string `json:"eircode"`
@@ -2030,12 +2032,14 @@ type EcafAddress struct {
 	//
 	// Returns an empty string if no location data is available.
 	Latitude Scalar `json:"latitude"`
-	// The unique identifier in the ECAF is the ecaf_id. This unique identifier allows each address in the ECAF to be uniquely identified. It can also be used as index once the data has been imported into a relational database. This is a numeric field that can store values from 0 to 2,147,483,647. It is represented as a number up to 10 digits long. All other fields in ECAF are alphanumeric.
+	// The unique identifier in the ECAF is the ecaf_id. This unique identifier allows each address in the ECAF to be uniquely identified. It can also be used as an index once the data has been imported into a relational database. This is a numeric field that can store values from 0 to 2,147,483,647. It is represented as a number up to 10 digits long. All other fields in ECAF are alphanumeric.
 	EcafID *string `json:"ecaf_id,omitempty"`
 }
 
 // Email is the Email Object object.
 type Email struct {
+	// not_deliverable when the address was found not to accept email, otherwise deliverable. Agrees with deliverable
+	//
 	// Known values: "deliverable", "not_deliverable".
 	Result string `json:"result"`
 	// Returns true if the email can be delivered
@@ -2044,7 +2048,7 @@ type Email struct {
 	Disposable bool `json:"disposable"`
 	// Returns true if the email originates from a free service like Outlook or Gmail.
 	Free bool `json:"free"`
-	// Returns true if email address represents an organisational role like admin, support, postmaster etc
+	// Returns true if the address belongs to a role rather than a person, such as admin, support or postmaster
 	Role bool `json:"role"`
 	// Returns true if this domain accepts all emails regardless of username
 	Catchall bool `json:"catchall"`
@@ -2085,15 +2089,15 @@ type FodbosaAddress struct {
 	//
 	// Known values: "Belgium".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "BEL".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "BE".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "de", "fr", "nl".
 	Language string `json:"language"`
@@ -2183,64 +2187,82 @@ type FodbosaAddress struct {
 
 // GbrCleanseMatch is the Address Match object.
 type GbrCleanseMatch struct {
-	// Originally submitted query
+	// The address searched, which is your query with any postcode, post_town or county from the request appended
 	Query string `json:"query"`
-	// Nearest matching address
+	// The nearest address. Weak or nonsense input still returns one, so check confidence and fit before using it
 	Match Address `json:"match"`
-	// The number of addresses we matched to the input. We return the closest match by default.
+	// The number of candidate addresses the search considered, up to 10. Cleanse returns the closest one.
 	Count int `json:"count"`
-	// A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. Fit and confidence are usually equal. Base decisions on confidence.
+	// The share of your input found in the matched address, from 0 to 1. Words the address does not explain lower it, so a wrong address scores a low fit. Elements you leave out do not lower it. Read it alongside confidence: a correct address given with little detail and a wrong address can have similar confidence, but the wrong one has the lower fit.
 	Fit float64 `json:"fit"`
-	// A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements.
+	// The share of the matched address that your input confirms, from 0 to 1. Each incorrect, missing or misspelt element lowers it, so an input without a postcode or post town scores lower even when the address is right. It is also lowered when another address matches the input nearly as well. 0 means no element of the matched address appears in the input: the address is a guess, but it is still returned and still costs a lookup.
 	Confidence float64 `json:"confidence"`
-	// Match indicator for the organisation
+	// How closely the organisation of the matched address appears in the input. FULL: appears in the input in full. PARTIAL: appears with small differences, such as an abbreviation or a typo. INCORRECT: only a trace appears in the input. MISSING: does not appear in the input. NA: the matched address has no such element.
 	//
 	// Known values: "FULL", "PARTIAL", "INCORRECT", "MISSING", "NA".
 	OrganisationMatch string `json:"organisation_match"`
-	// Match indicator for the premise
+	// How closely the premise of the matched address appears in the input. FULL: appears in the input in full. PARTIAL: appears with small differences, such as an abbreviation or a typo. INCORRECT: only a trace appears in the input. MISSING: does not appear in the input. NA: the matched address has no such element.
 	//
 	// Known values: "FULL", "PARTIAL", "INCORRECT", "MISSING", "NA".
 	PremiseMatch string `json:"premise_match"`
-	// Match indicator for the postcode
+	// How closely the postcode of the matched address appears in the input. FULL: appears in the input in full. PARTIAL: appears with small differences, such as an abbreviation or a typo. INCORRECT: only a trace appears in the input. MISSING: does not appear in the input. NA: the matched address has no such element.
 	//
 	// Known values: "FULL", "PARTIAL", "INCORRECT", "MISSING", "NA".
 	PostcodeMatch string `json:"postcode_match"`
-	// Match indicator for the street
+	// How closely the street of the matched address appears in the input. FULL: appears in the input in full. PARTIAL: appears with small differences, such as an abbreviation or a typo. INCORRECT: only a trace appears in the input. MISSING: does not appear in the input. NA: the matched address has no such element.
 	//
 	// Known values: "FULL", "PARTIAL", "INCORRECT", "MISSING", "NA".
 	ThoroughfareMatch string `json:"thoroughfare_match"`
-	// Match indicator for the locality
+	// How closely the locality of the matched address appears in the input. FULL: appears in the input in full. PARTIAL: appears with small differences, such as an abbreviation or a typo. INCORRECT: only a trace appears in the input. MISSING: does not appear in the input. NA: the matched address has no such element.
 	//
 	// Known values: "FULL", "PARTIAL", "INCORRECT", "MISSING", "NA".
 	LocalityMatch string `json:"locality_match"`
-	// Match indicator for the post_town
+	// How closely the post town of the matched address appears in the input. FULL: appears in the input in full. PARTIAL: appears with small differences, such as an abbreviation or a typo. INCORRECT: only a trace appears in the input. MISSING: does not appear in the input. NA: the matched address has no such element.
 	//
 	// Known values: "FULL", "PARTIAL", "INCORRECT", "MISSING", "NA".
 	PostTownMatch string `json:"post_town_match"`
 }
 
-// GbrCleanseNoMatch is the No Address Match object.
+// GbrCleanseNoMatch: Returned only when the input is too short to search or the search finds no candidate. Free. Weak input usually returns an Address Match with low scores instead.
 type GbrCleanseNoMatch struct {
-	// Originally submitted query
+	// Always an empty string on a no-match
 	Query string `json:"query"`
-	// Nearest matching address
+	// Always null. The input was too short to search or the search found no candidate
 	Match map[string]any `json:"match"`
+	// Always 0
+	//
 	// Known values: 0.
 	Count int `json:"count"`
+	// Always 0
+	//
 	// Known values: 0.
 	Fit float64 `json:"fit"`
+	// Always 0
+	//
 	// Known values: 0.
 	Confidence float64 `json:"confidence"`
+	// Always NO_MATCH
+	//
 	// Known values: "NO_MATCH".
 	OrganisationMatch string `json:"organisation_match"`
+	// Always NO_MATCH
+	//
 	// Known values: "NO_MATCH".
 	PremiseMatch string `json:"premise_match"`
+	// Always NO_MATCH
+	//
 	// Known values: "NO_MATCH".
 	PostcodeMatch string `json:"postcode_match"`
+	// Always NO_MATCH
+	//
 	// Known values: "NO_MATCH".
 	ThoroughfareMatch string `json:"thoroughfare_match"`
+	// Always NO_MATCH
+	//
 	// Known values: "NO_MATCH".
 	LocalityMatch string `json:"locality_match"`
+	// Always NO_MATCH
+	//
 	// Known values: "NO_MATCH".
 	PostTownMatch string `json:"post_town_match"`
 }
@@ -2292,7 +2314,7 @@ type GeonamesPlace struct {
 	Asciiname string `json:"asciiname"`
 	// List of alternate names for the place
 	Alternatenames []string `json:"alternatenames"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	Language string `json:"language"`
 	// The latitude of the address or postcode (WGS84).
 	//
@@ -2306,7 +2328,7 @@ type GeonamesPlace struct {
 	//
 	// Returns an empty string if no location data is available.
 	Longitude Scalar `json:"longitude"`
-	// GeoNames single letter feature class (http://www.geonames.org/export/codes.html). Only two are indexed
+	// GeoNames single-letter feature class (http://www.geonames.org/export/codes.html). Only two are indexed
 	//
 	//   - A Country, state, region
 	//   - P City, village
@@ -2315,9 +2337,9 @@ type GeonamesPlace struct {
 	FeatureClass string `json:"feature_class"`
 	// Full GeoNames feature code (http://www.geonames.org/export/codes.html)
 	FeatureCode string `json:"feature_code"`
-	// 2 letter ISO country code. Empty string if not available
+	// 2-letter ISO country code. Empty string if not available
 	CountryCode string `json:"country_code"`
-	// 3 letter ISO country code derived from country_code. Empty string if the country cannot be resolved
+	// 3-letter ISO country code derived from country_code. Empty string if the country cannot be resolved
 	CountryISO string `json:"country_iso"`
 	// List of other country codes mapping to this place
 	Cc2 []string `json:"cc2"`
@@ -2337,7 +2359,7 @@ type GeonamesPlace struct {
 	Admin3Code string `json:"admin3_code"`
 	// Code for fourth level administrative division
 	Admin4Code string `json:"admin4_code"`
-	// Population at place. Represented as a string as it can be larger than a 32 bit integer
+	// Population at place. Represented as a string as it can be larger than a 32-bit integer
 	Population string `json:"population"`
 	// Elevation in metres. null if not available
 	Elevation *int `json:"elevation"`
@@ -2353,7 +2375,7 @@ type GeonamesPlace struct {
 //
 // Every attribute is always present. The API returns fields with no value as an empty string "".
 //
-// The API returns attributes sourced from a one-to-many table (address aliases, site geocodes, locality aliases, street locality aliases) as a single comma separated string, with one element per related record. Related lists share an ordering, so the nth element of each describes the same record.
+// The API returns attributes sourced from a one-to-many table (address aliases, site geocodes, locality aliases, street locality aliases) as a single comma-separated string, with one element per related record. Related lists share an ordering, so the nth element of each describes the same record.
 type GnafAddress struct {
 	// Globally unique internally generated identifier for an address
 	ID string `json:"id"`
@@ -2363,11 +2385,11 @@ type GnafAddress struct {
 	//
 	// Known values: "Australia", "Cocos (Keeling) Islands", "Christmas Island", "Norfolk Island".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "AUS", "CCK", "CXR", "NFK".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "AU", "CC", "CX", "NF".
 	CountryISO2 string `json:"country_iso_2"`
@@ -2379,7 +2401,7 @@ type GnafAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Line2 string `json:"line_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "en".
 	Language string `json:"language"`
@@ -2399,7 +2421,7 @@ type GnafAddress struct {
 	//
 	// Returns an empty string if no location data is available.
 	Longitude Scalar `json:"longitude"`
-	// The Persistent Identifier is unique to the real world feature this record represents.
+	// The Persistent Identifier is unique to the real-world feature this record represents.
 	AddressDetailPid string `json:"address_detail_pid"`
 	// ISO 8601 date-time this record was created.
 	DateCreated string `json:"date_created"`
@@ -2451,14 +2473,14 @@ type GnafAddress struct {
 	Postcode string `json:"postcode"`
 	// Private street information. This is not broken up into name/type/suffix. Field length: up to 75 alphanumeric characters. This is not currently populated.
 	PrivateStreet string `json:"private_street"`
-	// Generic parcel id field derived from the Geoscape Australia's Cadastre parcel where available.
+	// Generic parcel id field derived from Geoscape Australia's Cadastre parcel where available.
 	LegalParcelID string `json:"legal_parcel_id"`
 	Confidence    Scalar `json:"confidence"`
 	// Binary indicator of the level of geocoding this address has. e.g. 0 = 000 = (No geocode), 1 = 001 = (No Locality geocode, No Street geocode, Address geocode), etc.
 	LevelGeocodedCode int `json:"level_geocoded_code"`
 	// Indicator that identifies if the address is P (Primary) or S (secondary).
 	PrimarySecondary string `json:"primary_secondary"`
-	// Comma separated alias types for this address (e.g. "Synonym"), one per alias record.
+	// Comma-separated alias types for this address (e.g. "Synonym"), one per alias record.
 	AliasTypeCode string `json:"alias_type_code"`
 	// Unique abbreviation for the geocode type of the default geocode.
 	GeocodeTypeCode  string `json:"geocode_type_code"`
@@ -2474,24 +2496,24 @@ type GnafAddress struct {
 	AddressType string `json:"address_type"`
 	// Address site name. Field length: 200 alphanumeric characters.
 	AddressSiteName string `json:"address_site_name"`
-	// Comma separated identifiers relating to each geocoded site (e.g. "Transformer 75658"), one per site geocode record.
+	// Comma-separated identifiers relating to each geocoded site (e.g. "Transformer 75658"), one per site geocode record.
 	GeocodeSiteName string `json:"geocode_site_name"`
-	// Comma separated abbreviations for each site geocode feature (e.g. "PRCL") (SAWG 7.4.1), one per site geocode record.
+	// Comma-separated abbreviations for each site geocode feature (e.g. "PRCL") (SAWG 7.4.1), one per site geocode record.
 	SiteGeocodeTypeCode string `json:"site_geocode_type_code"`
-	// Comma separated spatial precision of each site geocode, expressed as a number in the range 1 (unique identification of feature) to 6 (feature associated to region i.e. postcode).
+	// Comma-separated spatial precision of each site geocode, expressed as a number in the range 1 (unique identification of feature) to 6 (feature associated to region i.e. postcode).
 	ReliabilityCode string `json:"reliability_code"`
-	// Comma separated measurements (metres) of each site geocode from other geocodes associated with the same address persistent identifier.
+	// Comma-separated measurements (metres) of each site geocode from other geocodes associated with the same address persistent identifier.
 	SiteBoundaryExtent string `json:"site_boundary_extent"`
-	// Comma separated planimetric accuracy of each site geocode.
+	// Comma-separated planimetric accuracy of each site geocode.
 	SitePlanimetricAccuracy string `json:"site_planimetric_accuracy"`
-	// Comma separated elevation of each site geocode. This field is not currently populated.
+	// Comma-separated elevation of each site geocode. This field is not currently populated.
 	Elevation string `json:"elevation"`
-	// Comma separated longitude of each site geocode (GDA2020).
+	// Comma-separated longitude of each site geocode (GDA2020).
 	SiteLongitude string `json:"site_longitude"`
-	// Comma separated latitude of each site geocode (GDA2020).
+	// Comma-separated latitude of each site geocode (GDA2020).
 	SiteLatitude             string `json:"site_latitude"`
 	GeocodeTypePriorityOrder Scalar `json:"geocode_type_priority_order"`
-	// Comma separated priority order of each site geocode type, 1 (most precise) to 29 (least precise), one per site geocode record.
+	// Comma-separated priority order of each site geocode type, 1 (most precise) to 29 (least precise), one per site geocode record.
 	SiteGeocodePriorityOrder string `json:"site_geocode_priority_order"`
 	// The name of the locality or suburb.
 	LocalityName string `json:"locality_name"`
@@ -2500,11 +2522,11 @@ type GnafAddress struct {
 	// Describes the class of locality (e.g. Gazetted, topographic feature etc.). Lookup to locality class.
 	LocalityClassCode           string `json:"locality_class_code"`
 	LocalityGnafReliabilityCode Scalar `json:"locality_gnaf_reliability_code"`
-	// Comma separated alias names for the locality or suburb.
+	// Comma-separated alias names for the locality or suburb.
 	LocalityAliasName string `json:"locality_alias_name"`
-	// Comma separated postcodes, one per locality alias.
+	// Comma-separated postcodes, one per locality alias.
 	LocalityAliasPostcode string `json:"locality_alias_postcode"`
-	// Comma separated alias type codes, one per locality alias.
+	// Comma-separated alias type codes, one per locality alias.
 	LocalityAliasTypeCode       string `json:"locality_alias_type_code"`
 	LocalityPlanimetricAccuracy Scalar `json:"locality_planimetric_accuracy"`
 	LocalityLatitude            Scalar `json:"locality_latitude"`
@@ -2513,7 +2535,7 @@ type GnafAddress struct {
 	Mb2016Code string `json:"mb_2016_code"`
 	// The 2021 mesh block code.
 	Mb2021Code string `json:"mb_2021_code"`
-	// Comma separated join type codes, one per primary/secondary link on this address. Each is 1 OR 2 when the root address:-
+	// Comma-separated join type codes, one per primary/secondary link on this address. Each is 1 OR 2 when the root address:-
 	//
 	// Code 1: Automatically generated when the primary and secondary addresses share the same street number, street name (and type) and locality name components.
 	//
@@ -2533,13 +2555,13 @@ type GnafAddress struct {
 	StreetSuffixCode                  string `json:"street_suffix_code"`
 	GnafStreetConfidence              Scalar `json:"gnaf_street_confidence"`
 	StreetLocalityGnafReliabilityCode Scalar `json:"street_locality_gnaf_reliability_code"`
-	// Comma separated street alias names. e.g. "Poplar".
+	// Comma-separated street alias names. e.g. "Poplar".
 	StreetLocalityAliasStreetName string `json:"street_locality_alias_street_name"`
-	// Comma separated street type codes, one per street alias. e.g. "Place".
+	// Comma-separated street type codes, one per street alias. e.g. "Place".
 	StreetLocalityAliasStreetTypeCode string `json:"street_locality_alias_street_type_code"`
-	// Comma separated street suffix codes, one per street alias. e.g. "West".
+	// Comma-separated street suffix codes, one per street alias. e.g. "West".
 	StreetLocalityAliasStreetSuffixCode string `json:"street_locality_alias_street_suffix_code"`
-	// Comma separated alias type codes, one per street alias.
+	// Comma-separated alias type codes, one per street alias.
 	StreetLocalityAliasTypeCode       string `json:"street_locality_alias_type_code"`
 	StreetLocalityBoundaryExtent      Scalar `json:"street_locality_boundary_extent"`
 	StreetLocalityPlanimetricAccuracy Scalar `json:"street_locality_planimetric_accuracy"`
@@ -2547,7 +2569,7 @@ type GnafAddress struct {
 	StreetLocalityLongitude           Scalar `json:"street_locality_longitude"`
 	// Abbreviation of the street type. e.g. "St".
 	StreetTypeName string `json:"street_type_name"`
-	// Comma separated abbreviations of the street type, one per street alias. e.g. "St".
+	// Comma-separated abbreviations of the street type, one per street alias. e.g. "St".
 	StreetLocalityAliasStreetTypeName string `json:"street_locality_alias_street_type_name"`
 }
 
@@ -2564,7 +2586,7 @@ type GnafAddress struct {
 type HereAddress struct {
 	// Globally unique internally generated identifier for an address
 	ID string `json:"id"`
-	// Three character country code based on ISO Standard 3166.
+	// Three-character country code based on ISO Standard 3166.
 	CountryISO string `json:"country_iso"`
 	// HERE regional dataset the address was sourced from.
 	//
@@ -2598,7 +2620,7 @@ type HereAddress struct {
 	BuildingName string `json:"building_name"`
 	Latitude     Scalar `json:"latitude"`
 	Longitude    Scalar `json:"longitude"`
-	// The full spelling of the street name, including Prefix, Base Name, Suffix, Street Type, and Direction on Sign.
+	// The full spelling of the street name, including Prefix, Base Name, Suffix, Street Type and Direction on Sign.
 	//
 	// Can be empty string "" if not present.
 	StreetName string `json:"street_name"`
@@ -2618,7 +2640,7 @@ type HereAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Order8Name string `json:"order8_name"`
-	// Identifies the lowest administrative level for a country. This level does not cover the entire country, (as opposed to the Order-8 Area level which does cover the entire country). This feature should be used in conjunction with Zone and Order-8 Area for destination selection. The Built-up Area polygon, as published in RDF_CARTO, can also be used for map display.
+	// Identifies the lowest administrative level for a country. This level does not cover the entire country (as opposed to the Order-8 Area level which does cover the entire country). This feature should be used in conjunction with Zone and Order-8 Area for destination selection. The Built-up Area polygon, as published in RDF_CARTO, can also be used for map display.
 	//
 	// Can be empty string "" if not present.
 	BuiltupName string `json:"builtup_name"`
@@ -2650,6 +2672,8 @@ type HereAddress struct {
 
 // InvalidPhoneNumber is the Invalid Phone Number Object object.
 type InvalidPhoneNumber struct {
+	// false: the number cannot be parsed or is not a valid phone number. Every other field is null
+	//
 	// Known values: false.
 	Valid bool `json:"valid"`
 	// Phone number formatted to local standard
@@ -2660,11 +2684,11 @@ type InvalidPhoneNumber struct {
 	//
 	// Always null.
 	InternationalFormat any `json:"international_format"`
-	// Country code in 3 letter ISO format
+	// Country code in 3-letter ISO format
 	//
 	// Always null.
 	ISOCountry any `json:"iso_country"`
-	// Country code in 2 letter ISO format
+	// Country code in 2-letter ISO format
 	//
 	// Always null.
 	ISOCountry2 any `json:"iso_country_2"`
@@ -2696,11 +2720,11 @@ type KadasterAddress struct {
 	//
 	// Known values: "Netherlands".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "NLD".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "NL".
 	CountryISO2 string `json:"country_iso_2"`
@@ -2708,7 +2732,7 @@ type KadasterAddress struct {
 	//
 	// Empty string "" if not available.
 	Line1 string `json:"line_1"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "nl".
 	Language string `json:"language"`
@@ -2996,11 +3020,11 @@ type KartverketAddress struct {
 	//
 	// Known values: "Norway", "Svalbard and Jan Mayen".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "NOR", "SJM".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "NO", "SJ".
 	CountryISO2 string `json:"country_iso_2"`
@@ -3012,7 +3036,7 @@ type KartverketAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Line2 string `json:"line_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "no".
 	Language string `json:"language"`
@@ -3109,7 +3133,7 @@ type KartverketAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Grunnkretsnavn string `json:"grunnkretsnavn"`
-	// Unique 8 digit identifier of a parish.
+	// Unique 8-digit identifier of a parish.
 	//
 	// Can be empty string "" if not present.
 	Soknenummer string `json:"soknenummer"`
@@ -3121,7 +3145,7 @@ type KartverketAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Organisasjonsnummer string `json:"organisasjonsnummer"`
-	// 4 digit code for tettsted (urban settlement).
+	// 4-digit code for tettsted (urban settlement).
 	//
 	// Can be empty string "" if not present.
 	Tettstednummer string `json:"tettstednummer"`
@@ -3232,7 +3256,7 @@ type Licensee struct {
 	Key string `json:"key"`
 	// Timestamp for when the licensee was created
 	CreatedAt string `json:"createdAt"`
-	// Licensee individual or organisation name
+	// Licensee individual or company name
 	Name string `json:"name"`
 	// Licensee's first, second and third line address as well as post town concatenated by commas
 	Address string `json:"address"`
@@ -3307,15 +3331,15 @@ type MoisAddress struct {
 	//
 	// Known values: "South Korea".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "KOR".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "KR".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "ko".
 	Language string `json:"language"`
@@ -3863,15 +3887,17 @@ type PafwAddress struct {
 
 // PhoneNumber is the Phone Number Object object.
 type PhoneNumber struct {
+	// true: the number is a valid phone number, described by the other fields
+	//
 	// Known values: true.
 	Valid bool `json:"valid"`
 	// Phone number formatted to local standard
 	NationalFormat string `json:"national_format"`
 	// Phone number formatted to international standard
 	InternationalFormat string `json:"international_format"`
-	// Country code in 3 letter ISO format
+	// Country code in 3-letter ISO format
 	ISOCountry string `json:"iso_country"`
-	// Country code in 2 letter ISO format
+	// Country code in 2-letter ISO format
 	ISOCountry2 string `json:"iso_country_2"`
 	// Full country name
 	Country string `json:"country"`
@@ -3905,9 +3931,9 @@ type Place struct {
 	Name string `json:"name"`
 	// Longer form description of the place.
 	DescriptiveName string `json:"descriptive_name"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	CountryISO string `json:"country_iso"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	Language string `json:"language"`
 	// The longitude of the address or postcode (WGS84).
 	//
@@ -3951,7 +3977,7 @@ type PlaceSuggestion struct {
 	Name string `json:"name"`
 	// Longer form description of the place.
 	DescriptiveName string `json:"descriptive_name"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	CountryISO string `json:"country_iso"`
 }
 
@@ -4000,11 +4026,11 @@ type SdfiAddress struct {
 	//
 	// Known values: "Denmark".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "DNK".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "DK".
 	CountryISO2 string `json:"country_iso_2"`
@@ -4020,7 +4046,7 @@ type SdfiAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Line2 string `json:"line_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "da".
 	Language any `json:"language"`
@@ -4066,7 +4092,7 @@ type SdfiAddress struct {
 	//
 	// Can be empty string "" if not present.
 	Nedlagt string `json:"nedlagt"`
-	// Four digit street identifier.
+	// Four-digit street identifier.
 	Vejkode string `json:"vejkode"`
 	// Street name.
 	Vejnavn string `json:"vejnavn"`
@@ -4140,7 +4166,7 @@ type SdfiAddress struct {
 	DdknKm1 string `json:"ddkn_km1"`
 	// Identifier of the 10km cell in which the address is located in Det Danske Kvadratnet (DDKN).
 	DdknKm10 string `json:"ddkn_km10"`
-	// Four digit identifier of the municipality in which the address is located.
+	// Four-digit identifier of the municipality in which the address is located.
 	Kommunekode string `json:"kommunekode"`
 	// Name of the municipality in which the address is located.
 	Kommunenavn string `json:"kommunenavn"`
@@ -4148,7 +4174,7 @@ type SdfiAddress struct {
 	Landsdelsnuts3 string `json:"landsdelsnuts3"`
 	// Name of the province in which the address is located.
 	Landsdelsnavn string `json:"landsdelsnavn"`
-	// Four digit identifier of the region in which the address is located.
+	// Four-digit identifier of the region in which the address is located.
 	Regionskode string `json:"regionskode"`
 	// Name of the region in which the address is located.
 	Regionsnavn string `json:"regionsnavn"`
@@ -4184,7 +4210,7 @@ type SdfiAddress struct {
 	Politikredskode string `json:"politikredskode"`
 	// Name of the police district in which the address is located.
 	Politikredsnavn string `json:"politikredsnavn"`
-	// Four digit identifier of the judicial district in which the address is located.
+	// Four-digit identifier of the judicial district in which the address is located.
 	Retskredskode string `json:"retskredskode"`
 	// Name of the judicial district in which the address is located.
 	Retskredsnavn string `json:"retskredsnavn"`
@@ -4274,6 +4300,75 @@ type SdfiAddress struct {
 	VejpunktY string `json:"vejpunkt_y"`
 }
 
+// SerpAddress is a Canadian address matched against Canada Post address data, refreshed monthly.
+//
+// Conventions:
+//
+//   - Returned only for a matched address. The record has no stable identifier.
+//   - Values are upper case ASCII as Canada Post data spells them. Accents are not returned (MONTREAL), and French street types and directions come back in English form after the street name (NOTRE-DAME ST E).
+//   - No field is null. A value not present is an empty string "".
+//   - Validation corrects and assigns postal codes, but a matched address with a correct postal code can still carry the municipality as submitted.
+type SerpAddress struct {
+	// Identifies the address as validated against Canada Post data
+	//
+	// Known values: "serp".
+	Dataset string `json:"dataset"`
+	// Full country names (ISO 3166)
+	//
+	// Known values: "Canada".
+	Country string `json:"country"`
+	// 3-letter country code (ISO 3166-1)
+	//
+	// Known values: "CAN".
+	CountryISO string `json:"country_iso"`
+	// 2-letter country code (ISO 3166-1)
+	//
+	// Known values: "CA".
+	CountryISO2 string `json:"country_iso_2"`
+	// Standardised delivery address line: civic number and street (100 QUEEN ST W). A unit number submitted on the first address line stays on this line.
+	//
+	// Can be empty string "" if not present.
+	AddressLine string `json:"address_line"`
+	// Standardised last line: municipality, province code and postal code (TORONTO ON M5H 2N2).
+	//
+	// Can be empty string "" if not present.
+	LastLine string `json:"last_line"`
+	// Municipality.
+	//
+	// Can be empty string "" if not present.
+	Municipality string `json:"municipality"`
+	// Two letter province or territory code (ON).
+	//
+	// Can be empty string "" if not present.
+	ProvinceCode string `json:"province_code"`
+	// Postal code, with a space between the forward sortation area and the local delivery unit (M5H 2N2).
+	//
+	// Can be empty string "" if not present.
+	PostalCode string `json:"postal_code"`
+	// Civic number.
+	//
+	// Can be empty string "" if not present.
+	CivicNumber string `json:"civic_number"`
+	// Unit or suite number.
+	//
+	// Can be empty string "" if not present.
+	UnitNumber string `json:"unit_number"`
+	// Street name.
+	//
+	// Can be empty string "" if not present.
+	StreetName string `json:"street_name"`
+	// Street type (ST, AVE).
+	//
+	// Can be empty string "" if not present.
+	StreetType string `json:"street_type"`
+	// Street direction following the street name (W).
+	//
+	// Can be empty string "" if not present.
+	StreetDirection string `json:"street_direction"`
+	// What validation changed or added. Empty array [] when nothing changed.
+	Codes []string `json:"codes"`
+}
+
 // SwtAddress is an address in the Swisstopo dataset, which covers Switzerland and Liechtenstein.
 //
 // Fields are grouped by the upstream Swisstopo product they come from: the building address directory (gebaeudeadressverzeichnis), the street directory (strassenverzeichnis) and the official directory of towns and cities (amtovz).
@@ -4288,15 +4383,15 @@ type SwtAddress struct {
 	//
 	// Known values: "Switzerland", "Liechtenstein".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "CHE", "LIE".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "CH", "LI".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "de", "fr", "it", "rm".
 	Language string `json:"language"`
@@ -4446,6 +4541,8 @@ type UkAddressSuggestionURLs struct {
 
 // UnknownEmail is the Unknown Email Object object.
 type UnknownEmail struct {
+	// unknown: the address could not be checked. Every other field is null and suggestions is empty
+	//
 	// Known values: "unknown".
 	Result string `json:"result"`
 	// Deliverability is not known
@@ -4498,15 +4595,15 @@ type UpujpAddress struct {
 	//
 	// Known values: "Japan".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "JPN".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "JP".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "ja", "en".
 	Language string `json:"language"`
@@ -4758,7 +4855,7 @@ type UpujpAddress struct {
 	//
 	// Can be empty string "" if not present.
 	StrToAlph string `json:"str_to_alph"`
-	// Indicates whether the address range for this street contains even numbers, odd numbers, or both.
+	// Indicates whether the address range for this street contains even numbers, odd numbers or both.
 	//
 	// Can be empty string "" if not present.
 	StrEvenodd Scalar `json:"str_evenodd"`
@@ -5083,41 +5180,41 @@ type UspsAddress struct {
 	//
 	// Known values: "American Samoa", "Federated States of Micronesia", "Guam", "Marshall Islands", "Northern Mariana Islands", "Palau", "Puerto Rico", "United States", "United States Virgin Islands".
 	Country string `json:"country"`
-	// 3 letter country code (ISO 3166-1)
+	// 3-letter country code (ISO 3166-1)
 	//
 	// Known values: "ASM", "FSM", "GUM", "MHL", "MNP", "PLW", "PRI", "USA", "VIR".
 	CountryISO string `json:"country_iso"`
-	// 2 letter country code (ISO 3166-1)
+	// 2-letter country code (ISO 3166-1)
 	//
 	// Known values: "AS", "FM", "GU", "MH", "MP", "PR", "PW", "US", "VI".
 	CountryISO2 string `json:"country_iso_2"`
-	// Language represented by 2 letter ISO Code (639-1)
+	// Language represented by 2-letter ISO Code (639-1)
 	//
 	// Known values: "en".
 	Language string `json:"language"`
-	// A house, rural route, contract box, or Post Office Box number. The numeric or alphanumeric component of an address preceding the street name. Often referred to as house number.
+	// A house, rural route, contract box or Post Office Box number. The numeric or alphanumeric component of an address preceding the street name. Often referred to as house number.
 	PrimaryNumber string `json:"primary_number"`
-	// Number of the sub unit, apartment, suite etc
+	// Number of the subunit, apartment, suite etc
 	SecondaryNumber string `json:"secondary_number"`
-	// 4 digit ZIP add-on code.
+	// 4-digit ZIP add-on code.
 	Plus4Code string `json:"plus_4_code"`
 	// The primary delivery line (usually the street address) of the address.
 	Line1 string `json:"line_1"`
 	// Secondary delivery line of the address. Typically populated if the first line is the firm or building name.
 	Line2 string `json:"line_2"`
-	// Last line of the address comprising of city, state, zip code and zip+4
+	// Last line of the address comprising city, state, ZIP Code and ZIP+4
 	LastLine string `json:"last_line"`
 	// A 5-digit code that identifies a specific geographic delivery area. ZIP Codes can represent an area within a state, or a single building or company that has a very high mail volume.
 	ZipCode string `json:"zip_code"`
 	// Nine-digit code that identifies a small geographic delivery area that is serviceable by a single carrier; appears in the last line of the address on a mail piece.
 	ZipPlus4Code string `json:"zip_plus_4_code"`
-	// Field that contains a number that uniquely identifies a record; used to identify the base record to which an add or delete transaction is being directed. The Update Key Number field is used only when applying transactions to the base file; it is not used in address matching and remains fixed for the life of the record. The field is alphanumeric and consists of the database segment code (V1, V2, W1, W2, X1, X2, Y1, Y2, Z1, or Z2) and eight characters containing an alphanumeric value ranging from 00000001 to AAAAAAAA.
+	// Field that contains a number that uniquely identifies a record; used to identify the base record to which an add or delete transaction is being directed. The Update Key Number field is used only when applying transactions to the base file; it is not used in address matching and remains fixed for the life of the record. The field is alphanumeric and consists of the database segment code (V1, V2, W1, W2, X1, X2, Y1, Y2, Z1 or Z2) and eight characters containing an alphanumeric value ranging from 00000001 to AAAAAAAA.
 	UpdateKeyNumber string `json:"update_key_number"`
-	// An alphabetic value that identifies the type of data in the record. - G = General delivery (5-Digit ZIP, ZIP + 4, and Carrier Route products) - H = High-rise (ZIP + 4 only) - F = Firm (ZIP + 4 only) - S = Street (5-Digit ZIP, ZIP + 4, and Carrier Route products) - P = PO Box (5-Digit ZIP, ZIP + 4, and Carrier Route products) - R = Rural route/contract (5-Digit ZIP, ZIP + 4, and Carrier Route products) - M = Multi-carrier (Carrier Route product only)
+	// An alphabetic value that identifies the type of data in the record. - G = General delivery (5-Digit ZIP, ZIP + 4 and Carrier Route products) - H = High-rise (ZIP + 4 only) - F = Firm (ZIP + 4 only) - S = Street (5-Digit ZIP, ZIP + 4 and Carrier Route products) - P = PO Box (5-Digit ZIP, ZIP + 4 and Carrier Route products) - R = Rural route/contract (5-Digit ZIP, ZIP + 4 and Carrier Route products) - M = Multi-carrier (Carrier Route product only)
 	//
 	// Known values: "G", "H", "F", "S", "P", "R", "M", "".
 	RecordTypeCode string `json:"record_type_code"`
-	// A 4 character ID identifying the postal route for the address.
+	// A 4-character ID identifying the postal route for the address.
 	// The first character indicates the route type. Specifically:
 	//
 	//   - "B" indicates PO Box
@@ -5128,21 +5225,21 @@ type UspsAddress struct {
 	CarrierRouteID string `json:"carrier_route_id"`
 	// A geographic direction that precedes the street name.
 	StreetPreDirectionalAbbreviation string `json:"street_pre_directional_abbreviation"`
-	// The official name of a street as assigned by a local governing authority. The Street Name field contains only the street name and does not include directionals (EAST, WEST, etc.) or suffixes (ST, DR, BLVD, etc.). This element may also contain literals, such as PO BOX, GENERAL DELIVERY, USS, PSC, or UNIT.
+	// The official name of a street as assigned by a local governing authority. The Street Name field contains only the street name and does not include directionals (EAST, WEST, etc.) or suffixes (ST, DR, BLVD, etc.). This element may also contain literals, such as PO BOX, GENERAL DELIVERY, USS, PSC or UNIT.
 	StreetName string `json:"street_name"`
 	// Code that is the standard USPS abbreviation for the trailing designator in a street address.
 	StreetSuffixAbbreviation string `json:"street_suffix_abbreviation"`
 	// A geographic direction that follows the street name.
 	StreetPostDirectionalAbbreviation string `json:"street_post_directional_abbreviation"`
-	// The name of a company, building, apartment complex, shopping center, or other distinguishing secondary address information.
+	// The name of a company, building, apartment complex, shopping center or other distinguishing secondary address information.
 	// This field is normally used with firm and highrise records but may also contain literals such as “Postmaster” or “United States Postal Service.”
 	BuildingOrFirmName string `json:"building_or_firm_name"`
 	// A descriptive code used to identify the type of address secondary range information in the Address Secondary Range field.
-	// This code may be useful in address matching, e.g., the secondary address numbers may indicate apartment, suite, or trailer numbers.
+	// This code may be useful in address matching, e.g., the secondary address numbers may indicate apartment, suite or trailer numbers.
 	AddressSecondaryAbbreviation string `json:"address_secondary_abbreviation"`
 	// Code that specifies whether a record is a base (preferred) or alternate record.
 	// Base records (represented as "B") can represent a range of addresses or an individual address, such as a firm record, while alternate records (represented as "A") are individual delivery points. Base records are generally preferred over alternate records.
-	// Government deliveries will only be listed on alternate records with the appropriate government building indicator (federal, state, or city) set.
+	// Government deliveries will only be listed on alternate records with the appropriate government building indicator (federal, state or city) set.
 	//
 	// Known values: "A", "B", "".
 	BaseAlternateCode string `json:"base_alternate_code"`
@@ -5165,15 +5262,15 @@ type UspsAddress struct {
 	//
 	// Known values: "", "A", "B", "C", "D", "E", "F", "G".
 	GovernmentBuildingIndicator string `json:"government_building_indicator"`
-	// A 2-character abbreviation for the name of a state, U.S. territory, or armed forces ZIP Code designation. If APO/FPO/DPO, then the state abbreviation will be “AA,” “AE,” or “AP.”
+	// A 2-character abbreviation for the name of a state, U.S. territory or armed forces ZIP Code designation. If APO/FPO/DPO, then the state abbreviation will be “AA,” “AE” or “AP.”
 	StateAbbreviation string `json:"state_abbreviation"`
-	// Full name of a state, U.S. territory, or armed forces ZIP Code designation.
+	// Full name of a state, U.S. territory or armed forces ZIP Code designation.
 	State string `json:"state"`
 	// Municipality City State Key. Currently blank.
 	MunicipalityCityStateKey string `json:"municipality_city_state_key"`
 	// An index to the City State file that provides the urbanization name for this delivery range.
 	UrbanizationCityStateKey string `json:"urbanization_city_state_key"`
-	// In the Carrier Route, Five-Digit ZIP Code, Delivery Statistics, and ZIP + 4 products, an index to the City State product record that provides the preferred last-line name for this address range. In the City State product, the preferred last line city/state key contains the key value of a City State product record that has the default preferred or alternate preferred last-line key for a given ZIP Code.
+	// In the Carrier Route, Five-Digit ZIP Code, Delivery Statistics and ZIP + 4 products, an index to the City State product record that provides the preferred last-line name for this address range. In the City State product, the preferred last line city/state key contains the key value of a City State product record that has the default preferred or alternate preferred last-line key for a given ZIP Code.
 	PreferredLastLineCityStateKey string `json:"preferred_last_line_city_state_key"`
 	// The name of the county or parish in which the 5-digit ZIP Code resides. If APO/FPO/DPO, then the county name will be blank.
 	County string `json:"county"`
@@ -5183,18 +5280,18 @@ type UspsAddress struct {
 	CityAbbreviation string `json:"city_abbreviation"`
 	// Field that contains the default preferred or alternate preferred last-line name for a ZIP Code.
 	PreferredCity string `json:"preferred_city"`
-	// The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station, or branch, or it may be a non-postal place name. City/state name facility codes include the following:
+	// The type of locale identified in the city/state name. The facility may be a USPS facility, such as a post office, station or branch, or it may be a non-postal place name. City/state name facility codes include the following:
 	//
 	//   - B = Branch
 	//   - C = Community post office (CPO)
-	//   - N = Non-postal community name, former USPS facility, or place name
+	//   - N = Non-postal community name, former USPS facility or place name
 	//   - P = Post Office
 	//   - S = Station
 	//   - U = Urbanization
 	//
 	// Known values: "B", "C", "N", "P", "S", "U", "Y", "".
 	CityStateNameFacilityCode string `json:"city_state_name_facility_code"`
-	// A field that describes the type of ZIP area that a 5-digit ZIP Code serves, e.g., a single educational institution, post office boxes only, or a single address that has unusually high mail volume or many different addresses. - M = Military ZIP Code - P = ZIP Code having only Post Office Boxes - U = Unique ZIP Code (ZIP assigned to a single organization) - Blank = Standard ZIP with many addresses assigned to it
+	// A field that describes the type of ZIP area that a 5-digit ZIP Code serves, e.g., a single educational institution, post office boxes only or a single address that has unusually high mail volume or many different addresses. - M = Military ZIP Code - P = ZIP Code having only Post Office Boxes - U = Unique ZIP Code (ZIP assigned to a single organization) - Blank = Standard ZIP with many addresses assigned to it
 	//
 	// Known values: "", "M", "P", "U".
 	ZipClassificationCode string `json:"zip_classification_code"`
@@ -5205,10 +5302,10 @@ type UspsAddress struct {
 	CityStateMailingNameIndicator string `json:"city_state_mailing_name_indicator"`
 	// Identifies where automation Carrier Route rates are available and where the commingling of automation and non-automation mail, including Enhanced Carrier Routes and 5-digit presort, on the same pallet or in the same container is allowed.
 	CarrierRouteRateSortation string `json:"carrier_route_rate_sortation"`
-	// A code assigned to Postal Service facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data.
+	// A code assigned to Postal Service facilities (primarily Post Offices) to collect cost and statistical data and compile revenue and expense data. Returned as an integer, so leading zeros are dropped: pad to 6 digits to recover the code. An empty string if not available.
 	FinanceNumber Scalar `json:"finance_number"`
-	// A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives. If Army/Air Force (APO), Fleet Post Office (FPO), or Diplomatic/Defense Post Office (DPO), this field will be blank. If there is only one member of Congress within a state, the code will be "AL" (at large).
+	// A standard value identifying a geographic area within the United States served by a member of the U.S. House of Representatives, returned as an integer, e.g. 12. An empty string for APO/FPO/DPO addresses and for states with a single at-large member.
 	CongressionalDistrictNumber Scalar `json:"congressional_district_number"`
-	// The Federal Information Processing Standard (FIPS) code assigned to a given county or parish within a state. In Alaska, it identifies a region within the state. If APO/FPO/DPO, and the record type is “S,” “H,” or “F,” the county number will be blank.
+	// The 3-digit Federal Information Processing Standard (FIPS) code of the county or parish within its state. In Alaska it identifies a region within the state. Returned as an integer, so leading zeros are dropped: 61 is FIPS code 061. Pad to 3 digits to recover the code. An empty string for APO/FPO/DPO addresses whose record type is "S", "H" or "F".
 	CountyNumber Scalar `json:"county_number"`
 }

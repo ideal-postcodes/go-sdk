@@ -19,7 +19,7 @@ import (
 //
 // An unfound postcode costs no lookup. A postcode that returns addresses costs one.
 //
-// # Postcode Not Found
+// # Postcode not found
 //
 // Invalid postcodes do not affect your lookup balance. The API returns a 404 response with this body:
 //
@@ -45,7 +45,7 @@ import (
 //
 // With Multiple Residence on your key, each household in a shared building is its own row after the building's PAF row. The rows share the building's udprn and usually its uprn, and differ by umprn. Key each row on umprn where it is set, not udprn.
 //
-// # Welsh Addresses
+// # Welsh addresses
 //
 // With PAF Welsh on your key, a premise in Wales that has a Welsh address appears twice: once in English and once in Welsh (e.g. post town Newport and Casnewydd). The two rows share udprn and uprn. language tells them apart (en or cy). Keep one row per udprn and language pair, or filter on the language you need.
 //
@@ -61,9 +61,9 @@ func (c *Client) Postcodes(ctx context.Context, postcode string, params *Postcod
 	})
 }
 
-// KeyAvailability returns public information on an API Key: whether it can be used right now (available), the search contexts the key is licensed for (contexts) and the context that best matches the caller's IP address (context).
+// KeyAvailability returns whether an API key can be used now, the search contexts it is licensed for and the context that best matches the caller's IP address. The response reports these as available, contexts and context.
 //
-// The endpoint accepts API Keys (beginning ak_) and sub-licensed keys (beginning sl_), and needs no Management Key.
+// The endpoint accepts API keys (beginning ak_) and sub-licensed keys (beginning sl_), and needs no Management Key.
 //
 // A key that exists but cannot be used, because it has no lookups left or has breached a limit, returns 200 with "available": false. An unknown or malformed key returns an error.
 //
@@ -139,7 +139,7 @@ func (c *Client) KeyUsage(ctx context.Context, key string, params *KeyUsageParam
 //
 // The Content-Type returned is CSV (text/csv). For a non-200 response it reverts to JSON, with the error code and message in the body.
 //
-// # CSV Format
+// # CSV format
 //
 // The CSV has no header row. Columns, in order:
 //
@@ -155,7 +155,7 @@ func (c *Client) KeyUsage(ctx context.Context, key string, params *KeyUsageParam
 //
 // The source IP column carries the address forwarded in the IDPC-Source-IP header. It is only recorded for keys with IP address forwarding enabled, and only when the header holds a valid IP address. It is empty otherwise.
 //
-// # Data Redaction
+// # Data redaction
 //
 // We redact Personally Identifiable Information (PII) in your usage log (including IP, source IP, search term and URL data) weekly.
 //
@@ -177,23 +177,60 @@ func (c *Client) KeyLogs(ctx context.Context, key string, params *KeyLogsParams)
 	})
 }
 
-// AddressCleanse returns the closest matching address for a freeform address input, with Match Level indicators describing how closely each element of the suggested address matches the input. The more impaired the input address, the harder it is to cleanse.
+// AddressCleanse returns the closest match for a freeform address, with match levels for each element. The more impaired the input, the harder it is to cleanse.
 //
-// A cleanse that returns a match costs a lookup. A no-match response is free.
+// # Match or no match
+//
+// Cleanse returns the nearest address whenever its search finds any candidate at all. Weak or nonsense input therefore usually comes back as an address in match with a low confidence and fit and its match levels at MISSING, not as a no-match. Decide whether a result is usable from its scores, not from its shape.
+//
+// A no-match has match set to null, count, fit and confidence at 0 and every match level at NO_MATCH. It is returned only when the input is too short to search or the search finds no candidate.
+//
+// # Cost
+//
+// A response with an address in match costs a lookup, whatever its confidence. A no-match is free.
 //
 // # Countries
 //
 // Cleanse defaults to the UK. Pass context with an ISO 3166-1 alpha-3 country code to cleanse an address elsewhere, e.g. context=USA or context=FRA. The address datasets your key is licensed for decide which countries it can cleanse.
 //
+// In Canada (context=CAN), cleanse is SERP certified under Canada Post's Software Evaluation and Recognition Program: a key with serp enabled cleanses against Canada Post address data, and match.native carries the validation record. Without it, Canada cleanses against the National Address Register (NAR).
+//
 // The response shape is the same for every country: a standardised address in match, the raw source record in match.native and the same confidence, fit and Match Level indicators. The Match Levels and confidence score are at their most discriminating for the UK, where cleanse runs against purpose-built indexes; elsewhere they are computed from the country's address dataset.
 //
-// # Confidence Score
+// # Confidence score
 //
-// Each incorrect, missing or misspelt element subtracts from the overall confidence score.
+// Two scores, each from 0 to 1, describe a match from opposite sides:
 //
-// # Deciding on an Acceptable Confidence Score Threshold
+//   - confidence is the share of the matched address that your input confirms. Each incorrect, missing or misspelt element lowers it, so an input without a postcode or post town scores lower even when the address is right. It is also lowered when another address matches the input nearly as well.
+//   - fit is the share of your input found in the matched address. Words the address does not explain lower it, so a wrong address scores a low fit.
 //
-// Inputs differ widely between address cleanse projects. Within a project, though, they tend to repeat the same errors. Some datasets are keyed in by hand and prone to typos. Others have a persistently missing datapoint such as organisation name or postcode. There is no absolute Confidence Score threshold. Set the acceptable score project by project, based on the systematic errors in the data and your business goals.
+// count is the number of candidate addresses the search considered, up to 10.
+//
+// Each element of the matched address also gets a Match Level:
+//
+// | Level | Meaning |
+// | --- | --- |
+// | FULL | The element appears in the input in full |
+// | PARTIAL | The element appears in the input with small differences, such as an abbreviation or a typo |
+// | INCORRECT | Only a trace of the element appears in the input. Words that happen to share a few letters with the element can produce this, even when the input has no such element |
+// | MISSING | The element does not appear in the input |
+// | NA | The matched address has no such element, such as an organisation on a residential address |
+// | NO_MATCH | Returned only on a no-match |
+//
+// Typical UK results:
+//
+// | Input | confidence | fit |
+// | --- | --- | --- |
+// | Full address with postcode (9 Malyons Road, Hextable, BR8 7RE) | 0.82 | 1 |
+// | Correct address without postcode or post town (9 malyons rd hextable) | 0.49 | 0.89 |
+// | Address that does not exist (Flat 2, 1 Nowhere Lane, Atlantis AT1 1AA) | 0.24 | 0.47 |
+// | Nonsense (asdf qwerty) | 0 | 0 |
+//
+// # Choosing a confidence score threshold
+//
+// Confidence alone does not separate a wrong address from a correct one given with little detail: both can score around 0.2 to 0.3. Read fit alongside it. A reasonable starting rule is to accept a match when fit is at least 0.8 and confidence is at least 0.2, then tune both against your own data.
+//
+// Inputs differ widely between address cleanse projects. Within a project, though, they tend to repeat the same errors. Some datasets are keyed in by hand and prone to typos. Others have a persistently missing data point such as organisation name or postcode. There is no absolute threshold. Set it project by project, based on the systematic errors in the data and your business goals.
 //
 // To set a threshold, load a subset of the dataset into a spreadsheet application like Excel and sort on the score. Scrolling from top to bottom shows matches from best to worst. As you reach the lower quality searches you can judge roughly:
 //
@@ -217,18 +254,14 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 
 // FindAddress returns address suggestions for a partial address, ordered by relevance. Use it to power real-time address autofill.
 //
-// Consider our address autocomplete JavaScript libraries, which add address lookup to a form without calling this API directly.
+// To add address autocomplete to a form without calling this API directly, use Address Finder (https://docs.ideal-postcodes.co.uk/docs/address-finder).
 //
-// # API Usage
+// # API usage
 //
-// Implementing our Address Autocomplete API involves:
+// Address autocomplete takes two requests:
 //
-//  1. Fetch address suggestions with /autocomplete/addresses
-//  2. Acquire the complete address using the ID from the suggestion
-//
-// Step 2 decrements your lookup balance.
-//
-// Step 1 does not draw on your balance, but it is meant to be followed by Step 2. We rate limit and then suspend integrations that repeatedly fetch suggestions without resolving any.
+//  1. Fetch address suggestions as the user types, with this request
+//  2. Pass the id of the suggestion the user picks to Resolve Address for the complete address
 //
 // # Context
 //
@@ -236,17 +269,17 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 //
 // Querying a full postcode within a supported context returns the entire address list for that postcode.
 //
-// # Query Filters
+// # Query filters
 //
-// Refine results with filter parameters, e.g. postcode=sw1a2aa restricts results to postcode SW1A 2AA.
+// Refine results with filter parameters. For example, a postcode filter of sw1a2aa restricts results to postcode SW1A 2AA.
 //
-// UK filter values ignore case. Postcode and post town filters also ignore spaces, so postcode=sw1a2aa and postcode=SW1A 2AA are the same filter. Stripping spaces can change the meaning of a partial value: postcode_outward=TA1 2 is read as TA12, a different district. Send whole outward codes, sectors and postcodes.
+// UK filter values ignore case. Postcode and post town filters also ignore spaces, so postcode values sw1a2aa and SW1A 2AA are the same filter. Stripping spaces can change the meaning of a partial value: a postcode_outward of TA1 2 is read as TA12, a different district. Send whole outward codes, sectors and postcodes.
 //
 // For UK addresses, filter by town with post_town and by postcode with postcode, rather than city and postal_code.
 //
-// To apply multiple filter terms, use a comma-separated list, e.g. postcode_outward=e1,e2,e3 combines result sets for E1, E2 and E3. Unless otherwise specified, all filters support multiple terms.
+// To apply multiple terms to one filter, pass a comma-separated list. For example, a postcode_outward of e1,e2,e3 combines the result sets for E1, E2 and E3. Unless otherwise specified, all filters support multiple terms.
 //
-// Filters combine with AND logic, for instance su_organisation_indicator=Y&postcode_area=n. The maximum is 8 filter terms.
+// Different filters combine with AND logic: su_organisation_indicator set to Y with postcode_area set to n returns small user organisations in the N postcode area only. The maximum is 8 filter terms.
 //
 // The API does not check filter names or values:
 //
@@ -255,11 +288,19 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 //
 // Neither returns an error or affects your lookup balance. Check parameter names against this reference, and treat an empty hits list after filtering as a possible bad value, not proof that no address exists.
 //
-// # Address Bias
+// # Address bias
 //
-// Preface bias searches with bias_ to boost certain address results. Unlike filters, biasing allows unmatched addresses to appear with lower priority.
+// Bias parameters carry the bias_ prefix and favour addresses rather than restricting the set. For example, set bias_postcode_area to SW,SE to favour addresses in the SW and SE postcode areas.
 //
-// For example, use bias_postcode_area=SW,SE to favour addresses in the SW and SE postcode areas. An unrecognised bias name or a value that matches nothing has no effect and returns no error, so a misspelt bias looks like a bias that did nothing.
+// A bias adds a fixed amount to the relevance of each matching address:
+//
+//   - It reorders addresses that match the query about equally well. For downing street, a bias_post_town of Preston brings the Preston addresses to the top
+//   - It does not lift an address above others that match the query more closely. For 10 downing street, a bias_post_town of London still ranks the London address, which also carries an organisation name, below closer matches in other towns
+//   - It never adds an address that does not match the query
+//
+// When results must come from an area, use a filter such as post_town or postcode_area instead.
+//
+// An unrecognised bias name or a value that matches nothing has no effect and returns no error, so a misspelt bias looks like a bias that did nothing.
 //
 // For UK addresses, bias by town with bias_post_town. bias_city applies to other countries only.
 //
@@ -269,17 +310,21 @@ func (c *Client) AddressCleanse(ctx context.Context, body AddressCleanseBody, pa
 //
 // limit defaults to 10 and is capped at 100. A query that is a full UK postcode returns every address at that postcode, up to 100, whatever limit says.
 //
-// Hits are ordered by relevance but carry no score, and the API returns its closest matches even for an unlikely query. A hit is a candidate, not a confirmed match. To check whether an address exists, send it to POST /cleanse/addresses, which returns a match with a confidence score or no match.
+// Hits are ordered by relevance but carry no score, and the API returns its closest matches even for an unlikely query. A hit is a candidate, not a confirmed match. To check whether an address exists, send it to Cleanse Address, which returns a match with a confidence score or no match.
 //
-// # Suggestion Format
+// Hits that match the query about equally well have no fixed order. Identical requests may return them in a different order, and a smaller limit is not the start of a larger one: for 10 downing street, the top hit at a limit of 5 is missing at a limit of 3. Request the number of suggestions you show, and do not rely on position among close matches.
+//
+// # Suggestion format
 //
 // The suggestion format is subject to change. We recommend using the suggestion as-is to avoid integration issues.
 //
-// # Rate Limiting and Cost
+// # Rate limiting and cost
 //
 // The default rate limit is 3,000 requests per 5 minutes, counted per key and IP address. The X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers report where you stand.
 //
-// Autocomplete API usage does not impact your balance, but resolving a suggestion to a full address requires a paid request. Autocomplete requests without subsequent paid requests may lead to rate limiting or suspension.
+// Suggestions do not draw on your lookup balance. Resolving a suggestion to a full address costs a lookup.
+//
+// Suggestions are meant to be followed by a resolve. We rate limit and then suspend integrations that repeatedly fetch suggestions without resolving any.
 //
 // Calls GET /autocomplete/addresses.
 //
@@ -323,7 +368,7 @@ func (c *Client) ResolveAddress(ctx context.Context, address string, params *Res
 //
 // A request that returns at least one address costs a lookup. Empty result sets are free.
 //
-// # Reverse Geocoding
+// # Reverse geocoding
 //
 // Return the addresses around a point with the lon and lat parameters. The search radius is 100m and the API sorts addresses by distance from the point.
 //
@@ -331,15 +376,15 @@ func (c *Client) ResolveAddress(ctx context.Context, address string, params *Res
 //
 // Narrow your results with filter parameters that correspond with an address attribute.
 //
-// For instance, postcode=sw1a2aa restricts results to postcode SW1A 2AA.
+// For instance, a postcode filter of sw1a2aa restricts results to postcode SW1A 2AA.
 //
-// If a filter term is invalid, e.g. postcode=SW1A2AAA, the API returns an empty result set and charges no lookup.
+// If a filter term is invalid, such as a postcode of SW1A2AAA, the API returns an empty result set and charges no lookup.
 //
-// You can also scope using multiple terms for the same filter with a comma-separated list of terms. E.g. Restrict results to E1, E2 and E3 outward codes: postcode_outward=e1,e2,e3. Multiple terms are OR'ed, i.e. the matching result sets are combined.
+// You can also scope using multiple terms for the same filter with a comma-separated list of terms. For example, a postcode_outward of e1,e2,e3 restricts results to the E1, E2 and E3 outward codes. Multiple terms are OR'ed, i.e. the matching result sets are combined.
 //
 // All filters can accept multiple terms unless stated otherwise below.
 //
-// Multiple filters can also be combined. E.g. Restrict results to small user organisations in the N postcode area: su_organisation_indicator=Y&postcode_area=n. Multiple filters are AND'ed, i.e. each additional filter narrows the result set.
+// Multiple filters can also be combined. For example, su_organisation_indicator set to Y with postcode_area set to n restricts results to small user organisations in the N postcode area. Multiple filters are AND'ed, i.e. each additional filter narrows the result set.
 //
 // A combined maximum of 8 terms is allowed across all filters.
 //
@@ -349,25 +394,25 @@ func (c *Client) ResolveAddress(ctx context.Context, address string, params *Res
 //
 // Biased searches, unlike filtered searches, still allow unmatched addresses to appear. They rank lower.
 //
-// For instance, you can boost addresses with postcode areas SW and SE by appending bias_postcode_area=SW,SE.
+// For instance, you can boost addresses in postcode areas SW and SE by setting bias_postcode_area to SW,SE.
 //
-// If a bias term is invalid, e.g. bias_postcode=SW1A2AAA, no bias is applied.
+// If a bias term is invalid, such as a bias_postcode of SW1A2AAA, no bias is applied.
 //
-// You may scope using multiple terms for the same bias with a comma-separated list of terms. E.g. Prefer results in the E1, E2 and E3 outward codes: bias_postcode_outward=e1,e2,e3.
+// You may scope using multiple terms for the same bias with a comma-separated list of terms. For example, a bias_postcode_outward of e1,e2,e3 prefers results in the E1, E2 and E3 outward codes.
 //
 // All biases can accept multiple terms unless stated otherwise below.
 //
 // A combined maximum of 5 terms is allowed across all biases.
 //
-// # Search by Postcode and Building Name or Number
+// # Search by postcode and building name or number
 //
-// Search by postcode and building attribute with the postcode filter and query argument. E.g. For "SW1A 2AA Prime Minister" /v1/addresses?postcode=sw1a2aa&q=prime minister.
+// Search by postcode and building attribute with the postcode filter and the query. For example, to find "SW1A 2AA Prime Minister", set postcode to sw1a2aa and the query to prime minister.
 //
 // Using a filter means a postcode mismatch returns no results and costs no lookup.
 //
 // # Search by UPRN
 //
-// Search by UPRN using the uprn filter and excluding the query argument. E.g. /v1/addresses?uprn=100.
+// Search by UPRN with the uprn filter and no query. For example, set uprn to 100.
 //
 // Calls GET /addresses.
 //
@@ -381,9 +426,9 @@ func (c *Client) Addresses(ctx context.Context, params *AddressesParams) (*Addre
 	})
 }
 
-// FindPlace returns place suggestions for a query, ranked by relevance. Places cover countries, administrative areas, capitals and other administrative seats.
+// FindPlace returns place suggestions for a query, ranked by relevance. Places cover countries, administrative areas at every level (such as states, counties and districts), capitals and towns that are the seat of an administrative area. Other towns and villages are not covered, nor are districts within a town or city: a county seat matches, a district inside it does not. Historical places are excluded.
 //
-// # Implementing Place Autocomplete
+// # Implementing place autocomplete
 //
 // Retrieving a full place takes two requests:
 //
@@ -392,7 +437,7 @@ func (c *Client) Addresses(ctx context.Context, params *AddressesParams) (*Addre
 //
 // A query returns at most 10 suggestions. An empty query returns an empty result set. Show users the descriptive_name. The API drops suggestions that share one, so each name in a response identifies a single place.
 //
-// # Rate Limiting and Cost
+// # Rate limiting and cost
 //
 // The rate limit is 3,000 requests per 5 minutes.
 //
@@ -552,7 +597,7 @@ func (c *Client) CreateConfig(ctx context.Context, key string, body CreateConfig
 	})
 }
 
-// RetrieveConfig returns a configuration by name. This request needs no user_token, so a browser integration can read its own configuration at runtime.
+// RetrieveConfig returns a configuration by name. This request needs no Management Key, so a browser integration can read its own configuration at runtime.
 //
 // Calls GET /keys/{key}/configs/{config}.
 //
@@ -598,11 +643,11 @@ func (c *Client) UpdateConfig(ctx context.Context, key string, config string, bo
 
 // EmailValidation validates an email address and reports whether it is deliverable.
 //
-// Requires an API Key licensed for email validation. A query over 320 characters is rejected.
+// Requires an API key licensed for email validation. A query over 320 characters is rejected.
 //
 // A validated address decrements your lookup balance. An address the API cannot check returns unknown and costs no lookup. An address whose domain does not resolve, or publishes no MX records, returns not_deliverable and also costs no lookup. Only those two domain failures populate suggestions. Every other response returns an empty list.
 //
-// Use test@iddqd.org to test your integration. It always returns the same deliverable response, costs no lookup and needs no email validation licence. The query is matched ignoring case and surrounding whitespace.
+// Use test@iddqd.org to test your integration. It always returns the same deliverable response, costs no lookup and works on a key without email validation. The query is matched ignoring case and surrounding whitespace.
 //
 // Calls GET /emails.
 //
@@ -616,13 +661,13 @@ func (c *Client) EmailValidation(ctx context.Context, query string, params *Emai
 	})
 }
 
-// PhoneNumberValidation validates a phone number and returns its country, its national and international formats, and the network it was originally assigned to.
+// PhoneNumberValidation validates a phone number and returns its country, its national and international formats and the network it was originally assigned to.
 //
-// Requires an API Key licensed for phone validation.
+// Requires an API key licensed for phone validation.
 //
 // Every query other than the test numbers below decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
 //
-// Use a test number to test your integration. Each always returns the same response, costs no lookup and needs no phone validation licence.
+// Use a test number to test your integration. Each always returns the same response, costs no lookup and works on a key without phone validation.
 //
 // | Test number | Response |
 // | --- | --- |
